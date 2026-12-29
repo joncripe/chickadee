@@ -1,0 +1,17 @@
+name: Metrics
+
+on:
+  schedule:
+    - cron: "23 9 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  metrics:
+    name: metrics
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/publish.yml # zizmor: ignore[self-repository]

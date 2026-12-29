@@ -130,7 +130,7 @@ func TestCommentsAreShort(t *testing.T) {
 		}
 		name := entry.Name()
 		if entry.IsDir() {
-			if strings.HasPrefix(name, ".") && name != ".." && name != ".github" || name == "_site" {
+			if strings.HasPrefix(name, ".") && name != ".." && name != ".github" || name == "_site" || name == "node_modules" {
 				return fs.SkipDir
 			}
 			return nil

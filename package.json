@@ -1,0 +1,12 @@
+{
+  "name": "chickadee",
+  "private": true,
+  "scripts": {
+    "lint": "biome ci --error-on-warnings && rumdl check",
+    "fix": "biome check --write && rumdl fmt"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.12",
+    "rumdl": "0.4.3"
+  }
+}

@@ -1,3 +1,6 @@
 # Local builds
 _site/
 *.exe
+
+# Linters
+node_modules/

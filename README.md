@@ -18,6 +18,7 @@ This is an early version. It collects build health into the page's `data.json`, 
 ## Add it to your repo
 
 1. In your repo, open Settings > Pages and set **Source** to **GitHub Actions**.
+
 2. Add `.github/workflows/metrics.yml` to your default branch. Replace `COMMIT_SHA` with the full SHA of the [latest commit](https://github.com/joncripe/chickadee/commits/main):
 
    ```yaml

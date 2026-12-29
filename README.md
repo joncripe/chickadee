@@ -19,7 +19,7 @@ This is an early version. It charts build health and Claude Code costs, and more
 
 1. In your repo, open Settings > Pages and set **Source** to **GitHub Actions**.
 
-2. Add `.github/workflows/metrics.yml` to your default branch. Replace `COMMIT_SHA` with the full SHA of the [latest commit](https://github.com/mostlybirds/chickadee/commits/main):
+2. Add `.github/workflows/metrics.yml` to your default branch:
 
    ```yaml
    name: Metrics
@@ -42,11 +42,19 @@ This is an early version. It charts build health and Claude Code costs, and more
          contents: read
          pages: write
          id-token: write
-       uses: mostlybirds/chickadee/.github/workflows/publish.yml@COMMIT_SHA
+       uses: mostlybirds/chickadee/.github/workflows/publish.yml@v1
        with:
          sections: build-health
          start-new-history: ${{ inputs.start-new-history || false }}
    ```
+
+   `v1` moves to each new `v1.x.y` release, so you get fixes without doing anything. To choose when you update, replace `v1` with the full commit SHA of a [release](https://github.com/mostlybirds/chickadee/releases).
+
+   What each permission is for:
+
+   - `contents: read` reads your repo's details and downloads Chickadee's code.
+   - `pages: write` finds your page and publishes the new one.
+   - `id-token: write` proves to GitHub Pages that the new page came from your workflow.
 
    To show Claude Code costs too, [change a few lines](docs/claude-code-cost.md#turn-it-on) before you run it.
 

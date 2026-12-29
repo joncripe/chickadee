@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-season="winter">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -7,18 +7,29 @@
     <meta name="generator" content="Chickadee" />
     <title>Project metrics</title>
     <link rel="icon" href="chickadee.svg" />
+    <link rel="stylesheet" href="seasons.css" />
     <link rel="stylesheet" href="page.css" />
+    <script src="season.js"></script>
     <script type="module" src="page.js"></script>
   </head>
   <body>
-    <main>
-      <img src="chickadee.svg" alt="" width="120" height="120" />
-      <h1>Project metrics</h1>
-      <p><a id="repo" href="https://github.com/" hidden>View on GitHub</a></p>
-      <p>
-        The first seeds are still being gathered. Metrics will land here soon.
-      </p>
-      <p id="status" role="status">Loading…</p>
-    </main>
+    <header>
+      <img src="chickadee.svg" alt="" width="64" height="64" />
+      <div>
+        <h1>Project metrics</h1>
+        <a id="repo" href="https://github.com/" hidden>View on GitHub</a>
+      </div>
+    </header>
+    <div id="controls" hidden>
+      <select id="picker" aria-label="What to show"></select>
+      <fieldset id="ranges" aria-label="Time range">
+        <button type="button" data-days="30">30 days</button>
+        <button type="button" data-days="90">90 days</button>
+        <button type="button" data-days="Infinity">All time</button>
+      </fieldset>
+    </div>
+    <p id="status" role="status">Loading…</p>
+    <main></main>
+    <footer><a href="data.json">All the data</a></footer>
   </body>
 </html>

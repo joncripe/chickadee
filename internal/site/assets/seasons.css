@@ -1,0 +1,48 @@
+:root {
+  --good: light-dark(#1f7a3a, #74cf87);
+  --bad: light-dark(#b8283c, #ff8f94);
+}
+
+:root[data-season="winter"] {
+  --page: light-dark(#eaf1f8, #101922);
+  --surface: light-dark(#ffffff, #1a2632);
+  --text: light-dark(#1b2a38, #e8f0f7);
+  --muted: light-dark(#4f6070, #a5b6c6);
+  --line: light-dark(#d5e0ea, #314354);
+  --link: light-dark(#1f5f99, #8cc4f5);
+  --main: light-dark(#1f5f99, #6db1f0);
+  --rest: light-dark(#d9566f, #d75f78);
+}
+
+:root[data-season="spring"] {
+  --page: light-dark(#edf6ea, #131d15);
+  --surface: light-dark(#ffffff, #1d2a20);
+  --text: light-dark(#1f2f22, #eaf4ea);
+  --muted: light-dark(#4d6352, #a8bcab);
+  --line: light-dark(#d5e4d3, #35483a);
+  --link: light-dark(#28683a, #93d69b);
+  --main: light-dark(#1f7038, #7bcf86);
+  --rest: light-dark(#d85a94, #d2619a);
+}
+
+:root[data-season="summer"] {
+  --page: light-dark(#fdf5dc, #0f1c1e);
+  --surface: light-dark(#fffefa, #18292c);
+  --text: light-dark(#23302f, #f2f3e6);
+  --muted: light-dark(#5a6152, #aebbb3);
+  --line: light-dark(#ebe2c3, #30474a);
+  --link: light-dark(#0c6170, #7dd3da);
+  --main: light-dark(#04687a, #56c8d2);
+  --rest: light-dark(#d96a0f, #d9772a);
+}
+
+:root[data-season="autumn"] {
+  --page: light-dark(#faeede, #1c1512);
+  --surface: light-dark(#fffdfa, #2a201b);
+  --text: light-dark(#35241a, #f7ede3);
+  --muted: light-dark(#6d574a, #c2aea0);
+  --line: light-dark(#ecdcc9, #4a3a31);
+  --link: light-dark(#8f3a12, #f2b07c);
+  --main: light-dark(#8f3a12, #f0a568);
+  --rest: light-dark(#b07f0c, #a5822f);
+}

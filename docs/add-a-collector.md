@@ -19,6 +19,9 @@ A collector gathers the numbers for one section of the page. Sections describe t
 
 - Give each point an ID that never changes. A point with a saved ID replaces the old one, and points can't be deleted.
 - Use a `nil` value for unknown, never zero.
+- Use the units `seconds` and `dollars` for times and money. The page shows any other unit as written, after the number.
+- In a `share` metric, a 1 is good. The overview turns green when the newest value is 1 and red when it's 0.
+- The page shows points with the same series name together, even from different sections. Use names people know, such as a workflow's file name.
 - `Since` is the last success, or zero on the first run and after a settings change. `Saved` has the IDs already saved, so you can skip work.
 - If something fails partway, return the points you have and the error. The next run tries again from the same `Since`.
 - Everything is public. Never save anything private.

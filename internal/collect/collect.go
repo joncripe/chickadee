@@ -2,6 +2,7 @@
 package collect
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -12,6 +13,7 @@ import (
 
 	"github.com/mostlybirds/chickadee/internal/github"
 	"github.com/mostlybirds/chickadee/internal/metrics"
+	"github.com/mostlybirds/chickadee/internal/oneoff"
 )
 
 // Collector gathers one section.
@@ -50,15 +52,15 @@ func ParseSections(input string, available []Collector) ([]Choice, error) {
 		}
 
 		id := words[0]
-		index := slices.IndexFunc(available, func(c Collector) bool { return c.ID == id })
-		if index < 0 {
-			return nil, fmt.Errorf("unknown section %q", id)
+		collector, err := find(id, available)
+		if err != nil {
+			return nil, err
 		}
 		if slices.ContainsFunc(choices, func(c Choice) bool { return c.Collector.ID == id }) {
 			return nil, fmt.Errorf("section %q is listed twice", id)
 		}
 
-		choice := Choice{Collector: available[index], Settings: map[string]string{}}
+		choice := Choice{Collector: collector, Settings: map[string]string{}}
 		for _, word := range words[1:] {
 			name, value, _ := strings.Cut(word, "=")
 			if value == "" {
@@ -75,6 +77,20 @@ func ParseSections(input string, available []Collector) ([]Choice, error) {
 		choices = append(choices, choice)
 	}
 	return choices, nil
+}
+
+func find(id string, available []Collector) (Collector, error) {
+	if strings.HasPrefix(id, oneoff.Folder) {
+		if err := oneoff.CheckPath(id); err != nil {
+			return Collector{}, fmt.Errorf("section %w", err)
+		}
+		return oneOff(id), nil
+	}
+	index := slices.IndexFunc(available, func(c Collector) bool { return c.ID == id })
+	if index < 0 {
+		return Collector{}, fmt.Errorf("unknown section %q", id)
+	}
+	return available[index], nil
 }
 
 // Run updates the chosen sections.
@@ -112,7 +128,7 @@ func update(ctx context.Context, client github.Client, history metrics.Data, cho
 	collector := choice.Collector
 	section := metrics.Section{
 		ID:          collector.ID,
-		Title:       collector.Title,
+		Title:       cmp.Or(collector.Title, collector.ID),
 		Description: collector.Description,
 		Settings:    choice.Settings,
 		Metrics:     collector.Metrics,
@@ -124,6 +140,13 @@ func update(ctx context.Context, client github.Client, history metrics.Data, cho
 		section.Points = old.Points
 		if maps.Equal(old.Settings, choice.Settings) {
 			section.LastSuccess = old.LastSuccess
+		}
+		if collector.Title == "" {
+			section.Title, section.Description, section.Metrics = old.Title, old.Description, old.Metrics
+		} else if err := checkUnits(old, collector.Metrics); err != nil {
+			section.Metrics = old.Metrics
+			section.OutOfDate = true
+			return section, err
 		}
 	}
 	if section.LastSuccess != nil {
@@ -140,4 +163,17 @@ func update(ctx context.Context, client github.Client, history metrics.Data, cho
 		section.LastSuccess = &now
 	}
 	return section, err
+}
+
+func checkUnits(old metrics.Section, current []metrics.Metric) error {
+	if len(old.Points) == 0 {
+		return nil
+	}
+	for _, metric := range current {
+		i := slices.IndexFunc(old.Metrics, func(m metrics.Metric) bool { return m.ID == metric.ID })
+		if i >= 0 && old.Metrics[i].Unit != metric.Unit {
+			return fmt.Errorf("the unit is now %q, but the saved numbers are in %q. Change it back, or start a new section with a new file name", metric.Unit, old.Metrics[i].Unit)
+		}
+	}
+	return nil
 }

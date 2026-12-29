@@ -10,19 +10,23 @@ import (
 	"io"
 	"net/http"
 	"os"
+	"path/filepath"
+	"strconv"
 	"time"
 
 	"github.com/mostlybirds/chickadee/internal/collect"
 	"github.com/mostlybirds/chickadee/internal/collectors"
 	"github.com/mostlybirds/chickadee/internal/github"
 	"github.com/mostlybirds/chickadee/internal/metrics"
+	"github.com/mostlybirds/chickadee/internal/oneoff"
 	"github.com/mostlybirds/chickadee/internal/pages"
 	"github.com/mostlybirds/chickadee/internal/site"
 )
 
 const usage = `usage:
   chickadee build --repo owner/name [--out dir] [--sections list] [--start-new-history]
-  chickadee preview --repo owner/name [--out dir] [--sections list]`
+  chickadee preview --repo owner/name [--out dir] [--sections list]
+  chickadee check .metrics/name.json [more files]`
 
 const previewSections = "build-health"
 
@@ -39,6 +43,9 @@ func main() {
 }
 
 func run(args []string, available []collect.Collector, stdout, stderr io.Writer) error {
+	if len(args) > 0 && args[0] == "check" {
+		return check(args[1:], stdout)
+	}
 	if len(args) == 0 || args[0] != "build" && args[0] != "preview" {
 		return errors.New(usage)
 	}
@@ -94,4 +101,27 @@ func run(args []string, available []collect.Collector, stdout, stderr io.Writer)
 	}
 	_, err = fmt.Fprintf(stdout, "Wrote the page for %s to %s\n", data.Repo, *out)
 	return errors.Join(collectErr, err)
+}
+
+func check(paths []string, stdout io.Writer) error {
+	if len(paths) == 0 {
+		return fmt.Errorf("name the file to check\n%s", usage)
+	}
+	var errs []error
+	for _, path := range paths {
+		path = filepath.ToSlash(filepath.Clean(path))
+		file, err := oneoff.Read(path)
+		if err != nil {
+			errs = append(errs, err)
+			continue
+		}
+		value := "unknown"
+		if file.Value != nil {
+			value = strconv.FormatFloat(*file.Value, 'f', -1, 64)
+		}
+		if _, err := fmt.Fprintf(stdout, "%s is ready. %q is %s, and its unit is %q.\n", path, file.Title, value, file.Unit); err != nil {
+			return err
+		}
+	}
+	return errors.Join(errs...)
 }

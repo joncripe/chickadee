@@ -64,6 +64,7 @@ This is an early version. It charts build health and Claude Code costs, and more
 
 - [`build-health`](docs/build-health.md): how long each workflow takes, and how often it passes.
 - [`claude-code-cost workflow=claude-review.yml`](docs/claude-code-cost.md): what each run of a Claude Code workflow costs. This one reads job logs, so it calls [a different workflow with one more permission](docs/claude-code-cost.md#turn-it-on).
+- [`.metrics/bundle-size.json`](docs/one-off-metric.md): any number of your own, from a script in your repo.
 
 The page updates every day, or when you run the workflow with the box unticked. GitHub pauses the schedule after 60 days without activity in the repo, and you can turn it back on under Actions > Metrics.
 
@@ -74,6 +75,8 @@ The page is the only copy of the history. See [Your history](docs/history.md) to
 ## How it works
 
 The shared workflow has two jobs. `collect` runs the Go code with read-only access and adds to the history on the live page. `deploy` runs no Chickadee code and only publishes the result.
+
+If you add a script for [a number of your own](docs/one-off-metric.md), it runs in your job, apart from both.
 
 To work on Chickadee itself, see [CONTRIBUTING.md](.github/CONTRIBUTING.md) and [Add a collector](docs/add-a-collector.md).
 

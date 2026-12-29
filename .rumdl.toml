@@ -1,0 +1,10 @@
+[global]
+cache = false
+exclude = ["node_modules"]
+disable = ["MD013"]
+
+[per-file-ignores]
+".github/PULL_REQUEST_TEMPLATE.md" = ["MD041"]
+
+[MD033]
+allowed-elements = ["img"]

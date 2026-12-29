@@ -38,6 +38,7 @@ golangci-lint run
 actionlint
 zizmor .
 npm run lint
+npm test
 ```
 
 `actionlint` checks the shell scripts in workflows too, but skips them without a warning if ShellCheck isn't installed.

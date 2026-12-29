@@ -1,11 +1,19 @@
+import { findChange } from "./changes.js";
 import { drawChart } from "./chart.js";
-import { formatAge, formatDate, formatPoint, formatValue } from "./format.js";
+import {
+  formatAge,
+  formatDate,
+  formatPoint,
+  formatValue,
+  unnamed,
+} from "./format.js";
+import { known, summaries, summarize, total } from "./summaries.js";
 
 const tableRows = 100;
-const unnamed = "Other";
 
 const byId = (id) => document.getElementById(id);
 const status = byId("status");
+const changeText = byId("change");
 const ranges = [...document.querySelectorAll("#ranges button")];
 
 function element(tag, { text, ...attributes } = {}, children = []) {
@@ -34,30 +42,6 @@ function pointLink({ url, label }) {
 }
 
 // Summaries
-const total = (numbers) => numbers.reduce((sum, number) => sum + number, 0);
-const mean = (numbers) => total(numbers) / numbers.length;
-
-function median(numbers) {
-  const sorted = numbers.toSorted((a, b) => a - b);
-  const middle = sorted.length / 2;
-  return (sorted[Math.ceil(middle) - 1] + sorted[Math.floor(middle)]) / 2;
-}
-
-const summaries = {
-  median: { name: "Median", combine: median },
-  mean: { name: "Average", combine: mean },
-  sum: { name: "Total", combine: total },
-  share: { name: "Share", combine: mean },
-};
-
-const known = (points) =>
-  points.map(({ value }) => value).filter((value) => value !== null);
-
-function summarize(points, metric) {
-  const values = known(points);
-  return values.length ? summaries[metric.summary].combine(values) : null;
-}
-
 function counts(points, metric) {
   const values = known(points);
   const unknown = points.length - values.length;
@@ -100,7 +84,7 @@ function chart(metric, series, points, from, to) {
   const value = element("strong");
   const note = element("p", { class: "note" });
   const container = element("div", { class: "chart" });
-  const figure = element("div", { class: "metric" }, [
+  const figure = element("div", { class: "metric", "data-metric": metric.id }, [
     element("h3", { text: metric.title }),
     value,
     note,
@@ -196,6 +180,16 @@ function chart(metric, series, points, from, to) {
   charts.set(container, draw);
   sizes.observe(container);
   return figure;
+}
+
+function selectNewest(card, { id }) {
+  const figure = [...card.querySelectorAll(".metric")].find(
+    ({ dataset }) => dataset.metric === id,
+  );
+  charts.get(figure.querySelector(".chart"))();
+  const newest = [...figure.querySelectorAll(".mark")].at(-1);
+  newest.dispatchEvent(new FocusEvent("focus"));
+  figure.scrollIntoView({ block: "nearest" });
 }
 
 // Cards
@@ -404,6 +398,7 @@ function start(sections) {
   const view = { days: 90, name: undefined };
 
   const show = () => {
+    changeText.textContent = "";
     clearSelected();
     sizes.disconnect();
     charts.clear();
@@ -438,6 +433,17 @@ function start(sections) {
       view.days = Number(button.dataset.days);
       show();
     });
+  byId("find-change").addEventListener("click", () => {
+    const { text, section, metric, series } = findChange(sections);
+    if (metric) {
+      picker.value = names.indexOf(series);
+      view.name = series;
+      view.days = Math.max(view.days, 90);
+      show();
+    }
+    changeText.textContent = text;
+    if (metric) selectNewest(cards[sections.indexOf(section)].node, metric);
+  });
   document.querySelector("main").append(...cards.map(({ node }) => node));
   show();
 }

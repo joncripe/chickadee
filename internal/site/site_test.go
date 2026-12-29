@@ -47,7 +47,7 @@ func TestWrite(t *testing.T) {
 	for _, file := range files {
 		names = append(names, file.Name())
 	}
-	if want := []string{"birds.css", "birds.js", "chart.js", "chickadee.svg", "data.json", "format.js", "index.html", "page.css", "page.js", "season.js", "seasons.css"}; !slices.Equal(names, want) {
+	if want := []string{"birds.css", "birds.js", "changes.js", "chart.js", "chickadee.svg", "data.json", "format.js", "index.html", "page.css", "page.js", "season.js", "seasons.css", "summaries.js"}; !slices.Equal(names, want) {
 		t.Errorf("files = %v, want %v", names, want)
 	}
 }

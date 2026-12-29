@@ -1,7 +1,9 @@
 {
   "name": "chickadee",
   "private": true,
+  "type": "module",
   "scripts": {
+    "test": "node --test internal/site/changes.test.js",
     "lint": "biome ci --error-on-warnings && rumdl check",
     "fix": "biome check --write && rumdl fmt"
   },

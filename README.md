@@ -2,14 +2,14 @@
 
 <img src="internal/site/assets/chickadee.svg" alt="A birdhouse with three seeds inside" align="right" width="110">
 
-[![CI](https://img.shields.io/github/actions/workflow/status/joncripe/chickadee/ci.yml?branch=main&event=push&label=CI&labelColor=434f5e)](https://github.com/joncripe/chickadee/actions/workflows/ci.yml)
-[![Metrics](https://img.shields.io/github/actions/workflow/status/joncripe/chickadee/metrics.yml?branch=main&label=Metrics&labelColor=434f5e)](https://github.com/joncripe/chickadee/actions/workflows/metrics.yml)
+[![CI](https://img.shields.io/github/actions/workflow/status/mostlybirds/chickadee/ci.yml?branch=main&event=push&label=CI&labelColor=434f5e)](https://github.com/mostlybirds/chickadee/actions/workflows/ci.yml)
+[![Metrics](https://img.shields.io/github/actions/workflow/status/mostlybirds/chickadee/metrics.yml?branch=main&label=Metrics&labelColor=434f5e)](https://github.com/mostlybirds/chickadee/actions/workflows/metrics.yml)
 
 Project metrics, looked after by chickadees. Any public GitHub repo gets a metrics page of its own, with charts to poke at and birds to feed. The birds are still on their way.
 
 Underneath, it's one workflow file with no server or database. Collecting is read-only, and a separate job publishes the page. GitHub deletes build history after 90 days, and Chickadee is built to remember it. Chickadees do this for a living: they hide seeds in the fall and still find them months later.
 
-**Live:** [joncripe.github.io/chickadee](https://joncripe.github.io/chickadee/)
+**Live:** [mostlybirds.dev/chickadee](https://mostlybirds.dev/chickadee/)
 
 **Stack:** Go · GitHub Actions · GitHub Pages
 
@@ -19,7 +19,7 @@ This is an early version. It charts build health and Claude Code costs, and more
 
 1. In your repo, open Settings > Pages and set **Source** to **GitHub Actions**.
 
-2. Add `.github/workflows/metrics.yml` to your default branch. Replace `COMMIT_SHA` with the full SHA of the [latest commit](https://github.com/joncripe/chickadee/commits/main):
+2. Add `.github/workflows/metrics.yml` to your default branch. Replace `COMMIT_SHA` with the full SHA of the [latest commit](https://github.com/mostlybirds/chickadee/commits/main):
 
    ```yaml
    name: Metrics
@@ -42,7 +42,7 @@ This is an early version. It charts build health and Claude Code costs, and more
          contents: read
          pages: write
          id-token: write
-       uses: joncripe/chickadee/.github/workflows/publish.yml@COMMIT_SHA
+       uses: mostlybirds/chickadee/.github/workflows/publish.yml@COMMIT_SHA
        with:
          sections: build-health
          start-new-history: ${{ inputs.start-new-history || false }}

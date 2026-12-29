@@ -1,7 +1,7 @@
 // Package collectors lists every collector.
 package collectors
 
-import "github.com/joncripe/chickadee/internal/collect"
+import "github.com/mostlybirds/chickadee/internal/collect"
 
 // All has every collector.
 var All = []collect.Collector{

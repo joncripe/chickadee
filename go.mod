@@ -1,3 +1,3 @@
-module github.com/joncripe/chickadee
+module github.com/mostlybirds/chickadee
 
 go 1.27

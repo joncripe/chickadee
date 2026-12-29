@@ -14,9 +14,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/joncripe/chickadee/internal/collect"
-	"github.com/joncripe/chickadee/internal/github"
-	"github.com/joncripe/chickadee/internal/metrics"
+	"github.com/mostlybirds/chickadee/internal/collect"
+	"github.com/mostlybirds/chickadee/internal/github"
+	"github.com/mostlybirds/chickadee/internal/metrics"
 )
 
 var reviewed = time.Date(2026, 12, 29, 8, 38, 36, 0, time.UTC)

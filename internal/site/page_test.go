@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/joncripe/chickadee/internal/collectors"
+	"github.com/mostlybirds/chickadee/internal/collectors"
 )
 
 const (

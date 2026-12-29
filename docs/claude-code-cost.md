@@ -14,7 +14,7 @@ Reading logs needs `actions: read`, so this section has [its own workflow](adr/0
       contents: read
       pages: write
       id-token: write
-    uses: joncripe/chickadee/.github/workflows/publish-with-logs.yml@COMMIT_SHA
+    uses: mostlybirds/chickadee/.github/workflows/publish-with-logs.yml@COMMIT_SHA
     with:
       sections: |
         build-health

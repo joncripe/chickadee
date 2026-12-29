@@ -10,8 +10,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/joncripe/chickadee/internal/github"
-	"github.com/joncripe/chickadee/internal/metrics"
+	"github.com/mostlybirds/chickadee/internal/github"
+	"github.com/mostlybirds/chickadee/internal/metrics"
 )
 
 // Collector gathers one section.

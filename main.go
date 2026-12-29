@@ -12,12 +12,12 @@ import (
 	"os"
 	"time"
 
-	"github.com/joncripe/chickadee/internal/collect"
-	"github.com/joncripe/chickadee/internal/collectors"
-	"github.com/joncripe/chickadee/internal/github"
-	"github.com/joncripe/chickadee/internal/metrics"
-	"github.com/joncripe/chickadee/internal/pages"
-	"github.com/joncripe/chickadee/internal/site"
+	"github.com/mostlybirds/chickadee/internal/collect"
+	"github.com/mostlybirds/chickadee/internal/collectors"
+	"github.com/mostlybirds/chickadee/internal/github"
+	"github.com/mostlybirds/chickadee/internal/metrics"
+	"github.com/mostlybirds/chickadee/internal/pages"
+	"github.com/mostlybirds/chickadee/internal/site"
 )
 
 const usage = `usage:

@@ -8,7 +8,7 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/joncripe/chickadee/internal/github"
+	"github.com/mostlybirds/chickadee/internal/github"
 )
 
 const (

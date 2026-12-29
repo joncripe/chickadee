@@ -1,6 +1,20 @@
 :root {
   --good: light-dark(#1f7a3a, #74cf87);
   --bad: light-dark(#b8283c, #ff8f94);
+  --veil: rgb(16 22 28 / 0.92);
+  --glare: radial-gradient(circle, rgb(255 255 255 / 0.65), transparent 18%);
+  --foil: repeating-linear-gradient(
+    115deg,
+    rgb(255 80 120 / 0.35) 0%,
+    rgb(255 200 60 / 0.35) 4%,
+    rgb(80 220 140 / 0.35) 8%,
+    rgb(60 180 255 / 0.35) 12%,
+    rgb(170 100 255 / 0.35) 16%,
+    rgb(255 80 120 / 0.35) 20%
+  );
+  --alert: light-dark(#b8283c, #b8283c);
+  --ice: light-dark(#aedcf2, #b9e3f6);
+  --deep: light-dark(#12324a, #12324a);
   --cap: light-dark(#20272e, #46525d);
   --cheek: light-dark(#ffffff, #f4f6f7);
   --feather: light-dark(#7b8995, #8b99a5);
@@ -12,6 +26,23 @@
   --coral: light-dark(#f08a4b, #f2965a);
   --jay: light-dark(#3f86d6, #5a9ae2);
   --denim: light-dark(#2660a8, #3a76c0);
+  --planet: light-dark(#ff9a3a, #f87a1c);
+  --crater: light-dark(#d2321b, #b01f12);
+  --feathers: light-dark(#ffffff, #8a95a1);
+  --quill: light-dark(#cbb9a6, #56616d);
+  --haze: linear-gradient(
+    to bottom,
+    light-dark(rgb(0 0 0 / 0.42), rgb(0 0 0 / 0.42)) 30%,
+    transparent 80%
+  );
+  --ember-haze: linear-gradient(
+    to bottom,
+    light-dark(rgb(0 0 0 / 0.55), rgb(0 0 0 / 0.56)) 35%,
+    transparent 85%
+  );
+  --moon: light-dark(#b9c6de, #d5e0f5);
+  --shade: light-dark(#7487a8, #7385a6);
+  --gold: light-dark(#c8921a, #e2b84f);
 }
 
 :root[data-season="winter"] {
@@ -21,6 +52,7 @@
   --muted: light-dark(#4f6070, #a5b6c6);
   --line: light-dark(#d5e0ea, #314354);
   --link: light-dark(#1f5f99, #8cc4f5);
+  --back: light-dark(#1f5f99, #1f5f99);
   --main: light-dark(#1f5f99, #6db1f0);
   --rest: light-dark(#d9566f, #d75f78);
   --odd: light-dark(#b86e00, #b9791a);
@@ -35,6 +67,7 @@
   --muted: light-dark(#70525f, #c9afbb);
   --line: light-dark(#f0d8e1, #523a47);
   --link: light-dark(#a02a60, #f5a6c6);
+  --back: light-dark(#a02a60, #a02a60);
   --main: light-dark(#1f7038, #7bcf86);
   --rest: light-dark(#d85a94, #d2619a);
   --odd: light-dark(#b86e00, #c58a2a);
@@ -50,6 +83,7 @@
   --muted: light-dark(#5a6152, #aebbb3);
   --line: light-dark(#ebe2c3, #30474a);
   --link: light-dark(#0c6170, #7dd3da);
+  --back: light-dark(#1f5a32, #1f5a32);
   --main: light-dark(#04687a, #56c8d2);
   --rest: light-dark(#d96a0f, #d9772a);
   --odd: light-dark(#a06fd4, #a57be0);
@@ -66,6 +100,7 @@
   --muted: light-dark(#6d574a, #c2aea0);
   --line: light-dark(#ecdcc9, #4a3a31);
   --link: light-dark(#8f3a12, #f2b07c);
+  --back: light-dark(#8f3a12, #8f3a12);
   --main: light-dark(#8f3a12, #f0a568);
   --rest: light-dark(#b07f0c, #a5822f);
   --odd: light-dark(#1f8a86, #3f9c98);

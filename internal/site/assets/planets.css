@@ -1,0 +1,134 @@
+#backdrop {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+}
+
+#backdrop ~ header a {
+  color: var(--text);
+}
+
+.globe {
+  --size: clamp(44rem, 92vw, 80rem);
+  position: absolute;
+  top: -2.5rem;
+  left: calc(60% - var(--size) / 2);
+  width: var(--size);
+  height: var(--size);
+  mask-image: var(--haze);
+  transition: translate 2.5s ease-out;
+  will-change: translate;
+}
+
+.drift {
+  position: absolute;
+  inset: 0;
+  animation: drift 90s ease-in-out infinite alternate;
+}
+
+.drift.backwards {
+  animation-name: drift-back;
+}
+
+@keyframes drift {
+  to {
+    transform: translateX(5rem);
+  }
+}
+
+@keyframes drift-back {
+  to {
+    transform: translateX(-5rem);
+  }
+}
+
+.ball {
+  filter: url("#ground");
+}
+
+.amber {
+  --sunlit: var(--planet);
+  mask-image: var(--ember-haze);
+}
+
+.pale {
+  --sunlit: var(--moon);
+}
+
+.lamp {
+  lighting-color: var(--sunlit);
+}
+
+.lit {
+  stop-color: var(--sunlit);
+  stop-opacity: 0.45;
+}
+
+.unlit {
+  stop-opacity: 0;
+}
+
+.sea {
+  fill: var(--shade);
+  filter: url("#sea");
+  opacity: 0.85;
+}
+
+.ember {
+  fill: var(--crater);
+  filter: url("#ember");
+  opacity: 0.9;
+}
+
+.clasp {
+  fill: var(--gold);
+  opacity: 0.45;
+}
+
+.feather {
+  fill: var(--feathers);
+  stroke: var(--quill);
+}
+
+.down {
+  fill: var(--quill);
+}
+
+@media (max-width: 40rem) {
+  .amber {
+    --size: 27rem;
+    left: calc(50% - var(--size) / 2);
+  }
+}
+
+.rim {
+  fill: var(--sunlit);
+  opacity: 0.5;
+}
+
+.hole {
+  fill: var(--crater);
+  opacity: 0.75;
+}
+
+.floor {
+  fill: var(--sunlit);
+  opacity: 0.35;
+}
+
+.pale .hole {
+  fill: var(--shade);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drift {
+    animation: none;
+  }
+}
+
+@media print {
+  #backdrop {
+    display: none;
+  }
+}

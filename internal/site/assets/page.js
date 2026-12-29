@@ -1,5 +1,6 @@
 import { findChange } from "./changes.js";
 import { drawChart } from "./chart.js";
+import { shareClues } from "./clues.js";
 import {
   formatAge,
   formatDate,
@@ -198,14 +199,17 @@ function chart(metric, series, points, from, to) {
   return figure;
 }
 
-function selectNewest(card, { id }) {
+function selectMark(card, { id }, time = Infinity) {
   const figure = [...card.querySelectorAll(".metric")].find(
     ({ dataset }) => dataset.metric === id,
   );
   charts.get(figure.querySelector(".chart"))();
-  const newest = [...figure.querySelectorAll(".mark")].at(-1);
-  newest.dispatchEvent(new FocusEvent("focus"));
+  const mark = [...figure.querySelectorAll(".mark")].findLast(
+    ({ dataset }) => new Date(dataset.time) <= time,
+  );
+  mark.dispatchEvent(new FocusEvent("focus"));
   figure.scrollIntoView({ block: "nearest" });
+  return mark;
 }
 
 // Cards
@@ -461,16 +465,26 @@ function start(sections) {
       view.days = Number(button.dataset.days);
       show();
     });
-  byId("find-change").addEventListener("click", () => {
-    const { text, section, metric, series } = findChange(sections);
-    if (metric) {
-      picker.value = names.indexOf(series);
-      view.name = series;
-      view.days = Math.max(view.days, 90);
-      show();
-    }
+  const showChart = ({ text, section, metric, series }, days, time) => {
+    picker.value = names.indexOf(series);
+    view.name = series;
+    view.days = Math.max(view.days, days);
+    show();
     changeText.textContent = text;
-    if (metric) selectNewest(cards[sections.indexOf(section)].node, metric);
+    return selectMark(cards[sections.indexOf(section)].node, metric, time);
+  };
+  byId("find-change").addEventListener("click", () => {
+    const change = findChange(sections);
+    if (change.metric) showChart(change, 90);
+    else changeText.textContent = change.text;
+  });
+  shareClues(sections, (clue) => {
+    const { date } = clue.point;
+    const age = (Date.now() - date) / 86400000;
+    const days = [0, 30, 90, Infinity].find(
+      (some) => age < Math.max(some, view.days),
+    );
+    showChart(clue, days, date).focus({ preventScroll: true });
   });
   document.querySelector("main").append(...cards.map(({ node }) => node));
   show();

@@ -1,48 +1,36 @@
+import {
+  between,
+  birdShapes,
+  clamp,
+  distance,
+  draw,
+  play,
+  reducedMotion,
+  stopAll,
+} from "./stage.js";
 import { visitorDrawings } from "./visitors.js";
+import { hideWanderer, showWanderer } from "./wanderer.js";
 
 const storageKey = "chickadee-birds";
 const size = { width: 42, height: 35 };
-const maxSeeds = 5;
+const maxSeeds = 24;
+const maxFlock = 10;
 const maxExtraDees = 5;
 const nearby = 280;
 const hopLimit = 160;
 const hopHeight = 8;
 
 const html = document.documentElement;
+const isRetrograde = html.dataset.mercury === "retrograde";
 const main = document.querySelector("main");
 const feedButton = document.getElementById("feed-birds");
 const birdSwitch = document.getElementById("birds-on");
-const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
-
-const between = (low, high) => low + Math.random() * (high - low);
-const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
-const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
-
-function draw(markup) {
-  const template = document.createElement("template");
-  template.innerHTML = markup.trim();
-  return document.adoptNode(template.content.firstElementChild);
-}
 
 // Drawings
 const birdDrawing = `
   <div class="bird">
     <svg viewBox="0 0 48 40" width="${size.width}" height="${size.height}">
-      <path class="legs" d="M22 32v7m-2 0h5M28 32v7m-2 0h5" />
-      <path class="tail" d="M15 21 1 28l2 4 15-3Z" />
-      <g class="body">
-        <ellipse class="fluff" cx="25" cy="25" rx="13" ry="10" />
-        <ellipse class="belly" cx="25" cy="25" rx="13" ry="10" />
-        <path class="flank" d="M14 30c5 6 17 6 21-1-6 3-14 4-21 1Z" />
-      </g>
-      <path class="wing" d="M28 20c-6-5-15-1-20 9 7 3 17 2 20-3 1-2 1-4 0-6Z" />
-      <g class="head">
-        <circle class="cheek" cx="32" cy="13" r="9" />
-        <path class="cap" d="M22.8 13C22 0 41 0 41 11.500L31 13q-4 0-7 4Z" />
-        <path class="cap" d="M40.5 14.500C40 21 34 24 28 21.500q5-2 7.5-6.500Z" />
-        <path class="beak" d="m40 10.5 6 2.7-6 1.800Z" />
-        <circle class="glint" cx="36.5" cy="9.5" r="1.2" />
-      </g>
+      ${birdShapes}
     </svg>
   </div>`;
 
@@ -139,28 +127,7 @@ const scenes = {
 const scene = scenes[html.dataset.season];
 
 // Animations
-const running = new Set();
-
-function play(node, frames, options) {
-  const animation = node.animate(frames, options);
-  running.add(animation);
-  if (document.hidden) animation.pause();
-  const finished = animation.finished.then(
-    () => true,
-    () => false,
-  );
-  finished.then(() => running.delete(animation));
-  return { animation, finished };
-}
-
 const wait = (node, duration) => play(node, null, duration).finished;
-
-document.addEventListener("visibilitychange", () => {
-  for (const animation of running) {
-    if (document.hidden) animation.pause();
-    else animation.play();
-  }
-});
 
 // Scenery
 let sky;
@@ -210,6 +177,7 @@ function decorate(card) {
 let birds = [];
 let seeds = [];
 let guide;
+let flock = [];
 
 function put(bird, { x, y }) {
   bird.x = x;
@@ -236,7 +204,7 @@ const isLevel = (a, b) => Math.abs(a.y - b.y) <= hopHeight + 1;
 async function go(bird, target) {
   const from = { x: bird.x, y: bird.y };
   const length = distance(from, target);
-  look(bird, target);
+  look(bird, isRetrograde ? { x: 2 * from.x - target.x } : target);
   put(bird, target);
   if (reducedMotion.matches || length < 1) return;
 
@@ -320,8 +288,12 @@ function removeCall(bird) {
 const countLate = () =>
   main.querySelectorAll(".card.out-of-date:not([hidden])").length;
 
-const song = (extraDees) =>
-  `chick-a-dee${"-dee".repeat(Math.min(extraDees, maxExtraDees))}`;
+function song(dees) {
+  const extraDees = Math.min(dees, maxExtraDees);
+  return isRetrograde && Math.random() < 0.5
+    ? `${"dee-".repeat(extraDees)}dee-a-chick`
+    : `chick-a-dee${"-dee".repeat(extraDees)}`;
+}
 
 async function call(bird) {
   removeCall(bird);
@@ -408,6 +380,11 @@ async function act(bird) {
 
   await go(bird, bird.perch);
   if (isStale()) return;
+  if (flock.includes(bird)) {
+    flock = flock.filter((other) => other !== bird);
+    bird.node.remove();
+    return;
+  }
   bird.isPerched = true;
   bird.node.classList.toggle("fluffed", bird.perch.isLate);
   if (hadSeeds && bird === birds[0]) call(bird);
@@ -551,8 +528,28 @@ function refresh() {
 }
 
 // Feeding
-function feed(x, y) {
-  if (birds.length === 0 || seeds.length >= maxSeeds) return;
+function newcomer(seed) {
+  const from = {
+    x: Math.random() < 0.5 ? -size.width : layer.clientWidth + size.width,
+    y: Math.max(size.height, seed.y - between(60, 260)),
+  };
+  const bird = addBird(from);
+  flock.push(bird);
+  return bird;
+}
+
+function eaterFor(seed) {
+  const count = (bird) => seeds.filter((other) => other.bird === bird).length;
+  const [bird] = [...birds, ...flock]
+    .filter((candidate) => candidate !== guide)
+    .toSorted(
+      (a, b) => count(a) - count(b) || distance(a, seed) - distance(b, seed),
+    );
+  return count(bird) > 0 && flock.length < maxFlock ? newcomer(seed) : bird;
+}
+
+function dropSeed(x, y) {
+  if (seeds.length >= maxSeeds) return;
   const node = draw(seedDrawing);
   node.style.transform = `translate(${x - 4}px, ${y - 6}px)`;
   layer.append(node);
@@ -562,11 +559,15 @@ function feed(x, y) {
       { translate: ["0 -24px", "0 0"] },
       { duration: 220, easing: "ease-in" },
     );
-  const [bird] = birds
-    .filter((candidate) => candidate !== guide)
-    .toSorted((a, b) => distance(a, { x, y }) - distance(b, { x, y }));
+  const bird = eaterFor({ x, y });
   seeds.push({ node, x, y, bird });
   if (!bird.isEating) act(bird);
+}
+
+function feed(x, y) {
+  if (birds.length === 0) return;
+  for (const side of [-1, 1])
+    dropSeed(clamp(x + side * between(12, 36), 8, layer.clientWidth - 8), y);
 }
 
 const background = [
@@ -607,14 +608,16 @@ document.addEventListener("pointermove", (event) => {
 
 // Switch
 function turnOff() {
-  for (const animation of running) animation.cancel();
-  for (const bird of birds) bird.turn++;
+  stopAll();
+  hideWanderer();
+  for (const bird of [...birds, ...flock]) bird.turn++;
   if (visitor) visitor.turn++;
   showVisitNote(false);
   sky?.remove();
   layer?.remove();
   for (const node of main.querySelectorAll(".decoration")) node.remove();
   birds = [];
+  flock = [];
   seeds = [];
   guide = undefined;
   visitor = undefined;
@@ -626,6 +629,7 @@ function turnOn() {
   addSky();
   layer = draw('<div id="birds" aria-hidden="true"></div>');
   document.body.append(layer);
+  showWanderer();
   refresh();
 }
 

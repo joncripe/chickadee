@@ -9,13 +9,15 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/mostlybirds/chickadee/internal/collectors"
 )
 
 const (
-	textContrast  = 4.5
-	chartContrast = 3
+	textContrast       = 4.5
+	chartContrast      = 3
+	decorationContrast = 2
 	// See https://www.w3.org/WAI/WCAG22/Understanding/use-of-color
 	neighborContrast = 1.5
 )
@@ -26,6 +28,7 @@ var (
 	seasonColor = regexp.MustCompile(`--(\w+): light-dark\(#([0-9a-f]{6}), #([0-9a-f]{6})\);`)
 	anyColor    = regexp.MustCompile(`#[0-9a-fA-F]{3,8}\b[^-\w]|\b(rgb|hsl|oklch)a?\(`)
 	inlineCode  = regexp.MustCompile(`(?i)<style|\sstyle=|\son\w+=|<script>`)
+	retrograde  = regexp.MustCompile(`\["(\d{4}-\d\d-\d\d)", "(\d{4}-\d\d-\d\d)"\]`)
 	otherSite   = regexp.MustCompile(`(?i)<(link|script|img)\s[^>]*(src|href)="(https?:)?//`)
 )
 
@@ -68,9 +71,36 @@ func TestPageLoadsOnlyItsOwnFiles(t *testing.T) {
 	}
 }
 
+func TestRetrogradesAreInOrder(t *testing.T) {
+	const day = 24 * time.Hour
+	dates := retrograde.FindAllStringSubmatch(readPage(t)["season.js"], -1)
+	if len(dates) == 0 {
+		t.Fatal("season.js has no retrogrades")
+	}
+
+	var previous time.Time
+	for _, pair := range dates {
+		start, err := time.Parse(time.DateOnly, pair[1])
+		if err != nil {
+			t.Fatal(err)
+		}
+		end, err := time.Parse(time.DateOnly, pair[2])
+		if err != nil {
+			t.Fatal(err)
+		}
+		if length := end.Sub(start); length < 19*day || length > 25*day {
+			t.Errorf("%s to %s is %v long, want about three weeks", pair[1], pair[2], length)
+		}
+		if gap := start.Sub(previous); !previous.IsZero() && (gap < 80*day || gap > 105*day) {
+			t.Errorf("%s starts %v after the one before it, want about three months", pair[1], gap)
+		}
+		previous = end
+	}
+}
+
 func TestSeasonsAreReadable(t *testing.T) {
 	page := readPage(t)
-	for _, name := range []string{"birds.css", "page.css"} {
+	for _, name := range []string{"birds.css", "page.css", "planets.css", "wanderer.css"} {
 		if found := anyColor.FindString(page[name]); found != "" {
 			t.Errorf("%s contains the color %q, but colors belong in seasons.css", name, found)
 		}
@@ -88,6 +118,9 @@ func TestSeasonsAreReadable(t *testing.T) {
 		{"link", "surface", textContrast},
 		{"surface", "good", textContrast},
 		{"surface", "bad", textContrast},
+		{"cheek", "alert", textContrast},
+		{"deep", "ice", textContrast},
+		{"gold", "back", decorationContrast},
 		{"main", "surface", chartContrast},
 		{"rest", "surface", chartContrast},
 		{"main", "rest", neighborContrast},

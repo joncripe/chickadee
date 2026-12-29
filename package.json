@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test internal/site/changes.test.js internal/site/insights.test.js internal/site/milestones.test.js",
+    "test": "node --test internal/site/changes.test.js internal/site/clues.test.js internal/site/insights.test.js internal/site/milestones.test.js",
     "lint": "biome ci --error-on-warnings && rumdl check",
     "fix": "biome check --write && rumdl fmt"
   },

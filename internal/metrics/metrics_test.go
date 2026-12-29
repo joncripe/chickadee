@@ -36,7 +36,7 @@ func TestDataSurvivesSavingAndReading(t *testing.T) {
 		LastSuccess: &day,
 		OutOfDate:   true,
 		TurnedOff:   true,
-		Points:      []Point{{ID: "a", Metric: "time", Series: "CI", Time: day, Value: new(1.5), Label: "Run 1", Link: "https://example.com"}, unknown},
+		Points:      []Point{{ID: "a", Metric: "time", Series: "CI", Time: day, Value: new(1.5), Label: "Run 1", Title: "Add a feeder", Link: "https://example.com"}, unknown},
 	}}
 
 	content, err := json.Marshal(data)

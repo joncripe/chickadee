@@ -19,6 +19,7 @@ A collector gathers the numbers for one section of the page. Sections describe t
 
 - Give each point an ID that never changes. A point with a saved ID replaces the old one, and points can't be deleted.
 - Use a `nil` value for unknown, never zero.
+- Set `Title` to what the point was about, such as a pull request's title. Leave it empty if there's nothing useful.
 - Use the units `seconds` and `dollars` for times and money. The page shows any other unit as written, after the number.
 - In a `share` metric, a 1 is good. The overview turns green when the newest value is 1 and red when it's 0.
 - The page shows points with the same series name together, even from different sections. Use names people know, such as a workflow's file name.

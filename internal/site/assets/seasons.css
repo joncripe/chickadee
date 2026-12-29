@@ -18,6 +18,7 @@
   --link: light-dark(#1f5f99, #8cc4f5);
   --main: light-dark(#1f5f99, #6db1f0);
   --rest: light-dark(#d9566f, #d75f78);
+  --odd: light-dark(#b86e00, #b9791a);
   --piece: light-dark(#ffffff, #cbd9e6);
   --twig: light-dark(#b3c7da, #8ba1b5);
 }
@@ -31,6 +32,7 @@
   --link: light-dark(#a02a60, #f5a6c6);
   --main: light-dark(#1f7038, #7bcf86);
   --rest: light-dark(#d85a94, #d2619a);
+  --odd: light-dark(#b86e00, #c58a2a);
   --piece: light-dark(#f3a6c4, #d987ab);
   --accent: light-dark(#f6d365, #f0cf6d);
   --twig: light-dark(#8a6a55, #8f7462);
@@ -45,6 +47,7 @@
   --link: light-dark(#0c6170, #7dd3da);
   --main: light-dark(#04687a, #56c8d2);
   --rest: light-dark(#d96a0f, #d9772a);
+  --odd: light-dark(#a06fd4, #a57be0);
   --piece: light-dark(#5c9c48, #4d8a49);
   --accent: light-dark(#8abf5a, #74a855);
   --twig: light-dark(#8a6a45, #8b7354);
@@ -60,6 +63,7 @@
   --link: light-dark(#8f3a12, #f2b07c);
   --main: light-dark(#8f3a12, #f0a568);
   --rest: light-dark(#b07f0c, #a5822f);
+  --odd: light-dark(#1f8a86, #3f9c98);
   --piece: light-dark(#d97a2b, #c9702c);
   --accent: light-dark(#b8432a, #b24c33);
   --twig: light-dark(#84583c, #8a6750);

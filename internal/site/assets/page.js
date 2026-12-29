@@ -7,6 +7,7 @@ import {
   formatValue,
   unnamed,
 } from "./format.js";
+import { countUnusual, insights, oddities, withChanges } from "./insights.js";
 import { known, summaries, summarize, total } from "./summaries.js";
 
 const tableRows = 100;
@@ -80,6 +81,11 @@ function legend({ unit }) {
   ]);
 }
 
+const unusualLegend = () =>
+  element("p", { class: "legend" }, [
+    element("span", { class: "odd", text: "unusual" }),
+  ]);
+
 function chart(metric, series, points, from, to) {
   const value = element("strong");
   const note = element("p", { class: "note" });
@@ -90,6 +96,7 @@ function chart(metric, series, points, from, to) {
     note,
     container,
     ...(metric.summary === "share" ? [legend(metric)] : []),
+    ...(countUnusual(points) ? [unusualLegend()] : []),
   ]);
 
   let period;
@@ -137,10 +144,15 @@ function chart(metric, series, points, from, to) {
       metric,
       name: [metric.title, series].filter(Boolean).join(", "),
       summarize: (group) => summarize(group, metric),
-      describe,
+      describe: (mark, period) => [
+        ...describe(mark, period),
+        ...insights(mark.points, metric),
+      ],
+      countUnusual,
       onSelect(node, mark, period) {
         clearSelected();
         clearSelected = clear;
+        node.dataset.odd = JSON.stringify(oddities(mark.points, metric));
         node.setAttribute("data-selected", "");
         const [first, ...rest] = describe(mark, period);
         value.textContent = first;
@@ -157,6 +169,9 @@ function chart(metric, series, points, from, to) {
             point.label || point.url ? " · " : "",
             rest.at(-1),
           );
+        note.append(
+          ...insights(mark.points, metric).map((text) => ` · ${text}`),
+        );
       },
     });
     if (!figure.querySelector("[data-selected]")) showSummary();
@@ -463,7 +478,10 @@ try {
     start(
       data.sections.map((section) => ({
         ...section,
-        points: (section.points ?? []).map(readable),
+        points: withChanges(
+          (section.points ?? []).map(readable),
+          section.metrics,
+        ),
       })),
     );
     byId("controls").hidden = false;

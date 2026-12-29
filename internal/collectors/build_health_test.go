@@ -178,6 +178,31 @@ func TestBuildHealthPoints(t *testing.T) {
 	}
 }
 
+func TestRunTitle(t *testing.T) {
+	tests := map[string]struct {
+		event, title, message, want string
+	}{
+		"pull request":               {"pull_request", "Add a feeder", "Fix typo", "Add a feeder"},
+		"merge":                      {"push", "Merge pull request #17 from octocat/feeder", "Merge pull request #17 from octocat/feeder\n\nAdd a feeder\n\nMore", "Add a feeder"},
+		"merge, Windows lines":       {"push", "Merge pull request #17 from octocat/feeder", "Merge pull request #17 from octocat/feeder\r\n\r\nAdd a feeder\r\nMore", "Add a feeder"},
+		"merge without title":        {"push", "Merge pull request #17 from octocat/feeder", "Merge pull request #17 from octocat/feeder", ""},
+		"cut off":                    {"push", "Add a feeder that every bird in the gar…", "Add a feeder that every bird in the garden likes (#9)\n\nMore", "Add a feeder that every bird in the garden likes (#9)"},
+		"ends in dots":               {"pull_request", "Add a feeder…", "Fix typo", "Add a feeder…"},
+		"manual run":                 {"workflow_dispatch", "CI", "Add a feeder", ""},
+		"run-name on a pull request": {"pull_request", "CI", "Fix typo", "CI"},
+	}
+	for name, test := range tests {
+		t.Run(name, func(t *testing.T) {
+			run := workflowRun{Name: "CI", Title: test.title, Event: test.event, Path: "ci.yml", Attempt: 1, Status: "completed", Conclusion: "success"}
+			run.HeadCommit.Message = test.message
+			points := run.points("main", nil)
+			if len(points) == 0 || points[0].Title != test.want {
+				t.Errorf("points = %+v, want the title %q", points, test.want)
+			}
+		})
+	}
+}
+
 func TestBuildHealthLooksBackFarEnough(t *testing.T) {
 	now := time.Date(2026, 12, 29, 9, 23, 0, 0, time.UTC)
 	lastSuccess := now.AddDate(0, 0, -2)

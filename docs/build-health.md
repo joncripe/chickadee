@@ -7,6 +7,10 @@ The `build-health` section shows two numbers for each GitHub Actions workflow. W
 
 Only finished runs count. Cancelled, skipped and neutral runs are left out. A timeout or a workflow that couldn't start counts as failed.
 
+## Titles
+
+Each point shows the title of the pull request or commit that started the run. Scheduled and manual runs often have none, because GitHub's list doesn't show whether a title is only the workflow's name. Runs saved before titles were added stay without one, except those from the last 7 days.
+
 ## Re-runs
 
 A re-run replaces the run's earlier result, so a run that fails and then passes counts as passed. Each update looks back 7 extra days to catch these.

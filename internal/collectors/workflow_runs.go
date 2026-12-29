@@ -6,6 +6,7 @@ import (
 	"net/url"
 	"slices"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/mostlybirds/chickadee/internal/github"
@@ -20,6 +21,8 @@ const (
 
 type workflowRun struct {
 	ID         int64     `json:"id"`
+	Name       string    `json:"name"`
+	Title      string    `json:"display_title"`
 	Path       string    `json:"path"`
 	Number     int       `json:"run_number"`
 	Attempt    int       `json:"run_attempt"`
@@ -31,6 +34,24 @@ type workflowRun struct {
 	Created    time.Time `json:"created_at"`
 	Started    time.Time `json:"run_started_at"`
 	Updated    time.Time `json:"updated_at"`
+	HeadCommit struct {
+		Message string `json:"message"`
+	} `json:"head_commit"`
+}
+
+func (r workflowRun) title() string {
+	if r.Title == r.Name && r.Event != "push" && !strings.HasPrefix(r.Event, "pull_request") {
+		return ""
+	}
+	subject, rest, _ := strings.Cut(r.HeadCommit.Message, "\n")
+	if strings.HasPrefix(r.Title, "Merge pull request #") {
+		title, _, _ := strings.Cut(strings.TrimSpace(rest), "\n")
+		return strings.TrimSpace(title)
+	}
+	if start, isCut := strings.CutSuffix(r.Title, "…"); isCut && strings.HasPrefix(subject, start) {
+		return strings.TrimSpace(subject)
+	}
+	return r.Title
 }
 
 // See docs/build-health.md

@@ -48,12 +48,14 @@ This is an early version. It charts build health and Claude Code costs, and more
          start-new-history: ${{ inputs.start-new-history || false }}
    ```
 
-3. In Actions > Metrics > Run workflow, tick **Start new history** and run it. Only do this once.
+   To show Claude Code costs too, [change a few lines](docs/claude-code-cost.md#turn-it-on) before you run it.
+
+3. In Actions > Metrics > Run workflow, tick **Start new history** and run it. Only do this once. When it finishes, the page's address is on the run's `deploy` job. Wait 10 minutes before you run it again, so GitHub has time to serve the new page.
 
 `sections` lists what to collect, one per line:
 
 - [`build-health`](docs/build-health.md): how long each workflow takes, and how often it passes.
-- [`claude-code-cost workflow=claude-review.yml`](docs/claude-code-cost.md): what each run of a Claude Code workflow costs. This one reads job logs, so it needs [one more permission](docs/claude-code-cost.md#turn-it-on).
+- [`claude-code-cost workflow=claude-review.yml`](docs/claude-code-cost.md): what each run of a Claude Code workflow costs. This one reads job logs, so it calls [a different workflow with one more permission](docs/claude-code-cost.md#turn-it-on).
 
 The page updates every day, or when you run the workflow with the box unticked. GitHub pauses the schedule after 60 days without activity in the repo, and you can turn it back on under Actions > Metrics.
 

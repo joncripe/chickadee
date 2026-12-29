@@ -70,8 +70,10 @@ func TestPageLoadsOnlyItsOwnFiles(t *testing.T) {
 
 func TestSeasonsAreReadable(t *testing.T) {
 	page := readPage(t)
-	if found := anyColor.FindString(page["page.css"]); found != "" {
-		t.Errorf("page.css contains the color %q, but colors belong in seasons.css", found)
+	for _, name := range []string{"birds.css", "page.css"} {
+		if found := anyColor.FindString(page[name]); found != "" {
+			t.Errorf("%s contains the color %q, but colors belong in seasons.css", name, found)
+		}
 	}
 
 	pairs := []struct {
@@ -106,6 +108,12 @@ func TestSeasonsAreReadable(t *testing.T) {
 		}
 
 		for mode, colors := range map[string]map[string]string{"light": light, "dark": dark} {
+			glow := colors["glow"]
+			for _, name := range []string{"text", "muted", "link"} {
+				if glow != "" && contrast(t, colors[name], glow) < textContrast {
+					t.Errorf("%s %s: --%s isn't readable on --glow", season, mode, name)
+				}
+			}
 			for _, pair := range pairs {
 				front, back := colors[pair.front], colors[pair.back]
 				if front == "" || back == "" {

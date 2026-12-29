@@ -7,6 +7,11 @@
   --belly: light-dark(#f6ead8, #ecdfcb);
   --flank: light-dark(#dfb98c, #cfa778);
   --beak: light-dark(#3a434b, #6f7c87);
+  --cardinal: light-dark(#cf2f36, #d8444a);
+  --plume: light-dark(#a3232e, #ab303a);
+  --coral: light-dark(#f08a4b, #f2965a);
+  --jay: light-dark(#3f86d6, #5a9ae2);
+  --denim: light-dark(#2660a8, #3a76c0);
 }
 
 :root[data-season="winter"] {

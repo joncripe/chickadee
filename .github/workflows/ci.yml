@@ -41,6 +41,7 @@ jobs:
           persist-credentials: false
       - run: npm ci --ignore-scripts
       - run: npm run lint
+      - run: npm test
 
   workflows:
     name: workflows

@@ -1,5 +1,6 @@
 :root {
   color-scheme: light dark;
+  scrollbar-gutter: stable;
   background: var(--page);
   color: var(--text);
   font:
@@ -89,6 +90,25 @@ button {
 button[aria-pressed="true"] {
   background: var(--link);
   color: var(--surface);
+}
+
+#find-change {
+  border: 1px solid var(--muted);
+}
+
+#change:not(:empty) {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  margin-top: 1rem;
+  padding: 0.5rem 0.875rem;
+  border: 1px solid var(--muted);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+:root:has(#change:not(:empty)) {
+  scroll-padding: 8rem 0 1rem;
 }
 
 #status {

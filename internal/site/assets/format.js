@@ -1,4 +1,5 @@
 const locale = "en-US";
+export const unnamed = "Other";
 
 // Values
 const durations = [

@@ -5,6 +5,7 @@
       "*.json",
       "internal/**/*.json",
       "internal/site/assets/**",
+      "internal/site/*.js",
       "!!.claude"
     ]
   },

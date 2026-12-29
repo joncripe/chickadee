@@ -43,6 +43,13 @@ The page updates every day. To update it now, use Actions > Metrics > Run workfl
 
 Chickadee replaces whatever is on the repo's Pages site, so don't add it to a repo that already uses Pages for something else.
 
+## Restore an older page
+
+1. In Actions > Metrics, open the run that published the page you want.
+2. Re-run only its `deploy` job. Re-running the whole run builds a new page instead.
+
+GitHub allows this for 30 days after the run. The next daily update replaces the restored page, so to keep it longer, disable the Metrics workflow after restoring.
+
 ## How it works
 
 The shared workflow has two jobs. `collect` runs the Go code with read-only access and builds the page. `deploy` runs no Chickadee code and only publishes the result.

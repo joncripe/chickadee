@@ -6,7 +6,7 @@ The numbers are Claude Code's own estimates, not your bill.
 
 ## Turn it on
 
-Reading logs needs `actions: read`, so this section has [its own workflow](adr/0003-separate-workflow-for-logs.md). In your `metrics.yml`, call `publish-with-logs.yml` instead of `publish.yml`, add the permission, and name the workflow to read:
+Reading logs needs `actions: read`, so this section has [its own workflow](adr/0003-separate-workflow-for-logs.md). In your `metrics.yml`, call `publish-with-logs.yml` instead of `publish.yml`, add the permission, and name the workflow to read. `COMMIT_SHA` is the same full SHA as [in the README](../README.md#add-it-to-your-repo):
 
 ```yaml
     permissions:
@@ -19,6 +19,7 @@ Reading logs needs `actions: read`, so this section has [its own workflow](adr/0
       sections: |
         build-health
         claude-code-cost workflow=claude-review.yml
+      start-new-history: ${{ inputs.start-new-history || false }}
 ```
 
 If you name a different workflow later, its past runs are added and the old workflow's costs stay.

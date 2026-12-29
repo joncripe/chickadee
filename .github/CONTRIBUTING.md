@@ -11,11 +11,11 @@ winget install rhysd.actionlint
 winget install zizmor.zizmor
 ```
 
-Build a page into `_site`. It reads the history from the live page, and needs a GitHub token to find it. This uses the one from the [GitHub CLI](https://cli.github.com/):
+Build a page into `_site` for any public repo. It doesn't need that repo's Pages site or history. GitHub allows more requests with a token, and this uses the one from the [GitHub CLI](https://cli.github.com/):
 
 ```powershell
 $env:GITHUB_TOKEN = gh auth token
-go run . build --repo joncripe/chickadee
+go run . preview --repo joncripe/chickadee
 ```
 
 The page loads its data with a request, so open it through any local web server, not as a file.

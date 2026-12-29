@@ -13,7 +13,7 @@ Underneath, it's one workflow file with no server or database. Collecting is rea
 
 **Stack:** Go · GitHub Actions · GitHub Pages
 
-This is an early version. It publishes a placeholder page, and the metrics come next.
+This is an early version. It collects build health into the page's `data.json`, and the charts come next.
 
 ## Add it to your repo
 
@@ -43,10 +43,13 @@ This is an early version. It publishes a placeholder page, and the metrics come 
          id-token: write
        uses: joncripe/chickadee/.github/workflows/publish.yml@COMMIT_SHA
        with:
+         sections: build-health
          start-new-history: ${{ inputs.start-new-history || false }}
    ```
 
 3. In Actions > Metrics > Run workflow, tick **Start new history** and run it. Only do this once.
+
+`sections` lists what to collect, one per line. So far there's one, [`build-health`](docs/build-health.md): how long each workflow takes, and how often it passes.
 
 The page updates every day, or when you run the workflow with the box unticked. GitHub pauses the schedule after 60 days without activity in the repo, and you can turn it back on under Actions > Metrics.
 

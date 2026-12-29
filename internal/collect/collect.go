@@ -9,6 +9,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/joncripe/chickadee/internal/github"
 	"github.com/joncripe/chickadee/internal/metrics"
 )
 
@@ -24,8 +25,10 @@ type Collector struct {
 
 // Request is a collector's input.
 type Request struct {
+	GitHub   github.Client
 	Repo     string
 	Settings map[string]string
+	Now      time.Time
 	Since    time.Time
 	Saved    map[string]bool
 }
@@ -74,7 +77,7 @@ func ParseSections(input string, available []Collector) ([]Choice, error) {
 }
 
 // Run updates the chosen sections.
-func Run(ctx context.Context, history metrics.Data, choices []Choice, now time.Time) (metrics.Data, error) {
+func Run(ctx context.Context, client github.Client, history metrics.Data, choices []Choice, now time.Time) (metrics.Data, error) {
 	now = now.UTC().Truncate(time.Second)
 	data := history
 	data.UpdatedAt = now
@@ -82,7 +85,7 @@ func Run(ctx context.Context, history metrics.Data, choices []Choice, now time.T
 
 	var errs []error
 	for i, choice := range choices {
-		section, err := update(ctx, history, choice, now, len(choices)-i)
+		section, err := update(ctx, client, history, choice, now, len(choices)-i)
 		if err != nil {
 			errs = append(errs, fmt.Errorf("section %q: %w", section.ID, err))
 		}
@@ -98,7 +101,7 @@ func Run(ctx context.Context, history metrics.Data, choices []Choice, now time.T
 	return data, errors.Join(errs...)
 }
 
-func update(ctx context.Context, history metrics.Data, choice Choice, now time.Time, left int) (metrics.Section, error) {
+func update(ctx context.Context, client github.Client, history metrics.Data, choice Choice, now time.Time, left int) (metrics.Section, error) {
 	if deadline, ok := ctx.Deadline(); ok {
 		share, cancel := context.WithTimeout(ctx, time.Until(deadline)/time.Duration(left))
 		defer cancel()
@@ -112,7 +115,7 @@ func update(ctx context.Context, history metrics.Data, choice Choice, now time.T
 		Description: collector.Description,
 		Metrics:     collector.Metrics,
 	}
-	request := Request{Repo: history.Repo, Settings: choice.Settings, Saved: map[string]bool{}}
+	request := Request{GitHub: client, Repo: history.Repo, Settings: choice.Settings, Now: now, Saved: map[string]bool{}}
 
 	if i := slices.IndexFunc(history.Sections, func(s metrics.Section) bool { return s.ID == collector.ID }); i >= 0 {
 		section.Points = history.Sections[i].Points

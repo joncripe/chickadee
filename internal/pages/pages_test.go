@@ -8,6 +8,8 @@ import (
 	"os"
 	"strings"
 	"testing"
+
+	"github.com/joncripe/chickadee/internal/github"
 )
 
 const (
@@ -55,7 +57,7 @@ func serve(t *testing.T, buildType string, files map[string]string) Client {
 			_, _ = fmt.Fprint(w, content)
 		}
 	})
-	return Client{API: server.URL + "/api", Token: "secret", HTTP: server.Client()}
+	return Client{GitHub: github.Client{API: server.URL + "/api", Token: "secret", HTTP: server.Client()}}
 }
 
 func TestHistory(t *testing.T) {

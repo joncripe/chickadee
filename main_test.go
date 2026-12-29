@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/joncripe/chickadee/internal/collect"
+	"github.com/joncripe/chickadee/internal/collectors"
 	"github.com/joncripe/chickadee/internal/metrics"
 )
 
@@ -91,14 +92,45 @@ func TestRunBuildsOnTheLivePage(t *testing.T) {
 	}
 }
 
+func TestPreviewNeedsNoLivePage(t *testing.T) {
+	server := httptest.NewServer(http.NotFoundHandler())
+	t.Cleanup(server.Close)
+	t.Setenv("GITHUB_API_URL", server.URL)
+	dir := t.TempDir()
+	available := []collect.Collector{{
+		ID:      previewSections,
+		Metrics: []metrics.Metric{{ID: "count"}},
+		Collect: func(context.Context, collect.Request) ([]metrics.Point, error) {
+			return []metrics.Point{{ID: "a", Metric: "count", Time: time.Now()}}, nil
+		},
+	}}
+
+	if err := run([]string{"preview", "--repo", "octocat/hello", "--out", dir}, available, io.Discard, io.Discard); err != nil {
+		t.Fatal(err)
+	}
+
+	data := readData(t, dir)
+	if data.Repo != "octocat/hello" || len(data.Sections) != 1 || len(data.Sections[0].Points) != 1 {
+		t.Errorf("data = %+v, want one point for octocat/hello", data)
+	}
+}
+
+func TestPreviewSectionsExist(t *testing.T) {
+	if _, err := collect.ParseSections(previewSections, collectors.All); err != nil {
+		t.Error(err)
+	}
+}
+
 func TestRunRejectsBadArguments(t *testing.T) {
 	tests := map[string][]string{
-		"no command":      {},
-		"unknown command": {"sing"},
-		"no repo":         {"build"},
-		"unknown flag":    {"build", "--seeds", "5"},
-		"unknown section": {"build", "--repo", "octocat/hello", "--sections", "worms"},
-		"extra argument":  {"build", "--repo", "octocat/hello", "extra"},
+		"no command":       {},
+		"unknown command":  {"sing"},
+		"no repo":          {"build"},
+		"unknown flag":     {"build", "--seeds", "5"},
+		"unknown section":  {"build", "--repo", "octocat/hello", "--sections", "worms"},
+		"preview, no repo": {"preview"},
+		"preview, history": {"preview", "--repo", "octocat/hello", "--start-new-history"},
+		"extra argument":   {"build", "--repo", "octocat/hello", "extra"},
 	}
 	for name, args := range tests {
 		t.Run(name, func(t *testing.T) {

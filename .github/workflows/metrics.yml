@@ -21,4 +21,5 @@ jobs:
       id-token: write
     uses: ./.github/workflows/publish.yml # zizmor: ignore[self-repository]
     with:
+      sections: build-health
       start-new-history: ${{ inputs.start-new-history || false }}

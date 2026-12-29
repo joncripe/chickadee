@@ -1,0 +1,80 @@
+{
+  "total_count": 5,
+  "workflow_runs": [
+    {
+      "id": 47032791884,
+      "name": "Tests",
+      "path": ".github/workflows/pr-tests.yml",
+      "run_number": 2655,
+      "run_attempt": 1,
+      "event": "push",
+      "head_branch": "main",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/golangci/golangci-lint/actions/runs/47032791884",
+      "created_at": "2026-12-03T04:06:56Z",
+      "run_started_at": "2026-12-03T04:06:56Z",
+      "updated_at": "2026-12-03T04:27:38Z"
+    },
+    {
+      "id": 47032791893,
+      "name": "Deploy Documentation",
+      "path": ".github/workflows/deploy-documentation.yml",
+      "run_number": 868,
+      "run_attempt": 2,
+      "event": "push",
+      "head_branch": "main",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/golangci/golangci-lint/actions/runs/47032791893",
+      "created_at": "2026-12-03T04:06:56Z",
+      "run_started_at": "2026-12-03T04:11:46Z",
+      "updated_at": "2026-12-03T04:13:43Z"
+    },
+    {
+      "id": 47032736344,
+      "name": "pages build and deployment",
+      "path": "dynamic/pages/pages-build-deployment",
+      "run_number": 1895,
+      "run_attempt": 1,
+      "event": "dynamic",
+      "head_branch": "gh-pages",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "html_url": "https://github.com/golangci/golangci-lint/actions/runs/47032736344",
+      "created_at": "2026-12-03T04:06:30Z",
+      "run_started_at": "2026-12-03T04:06:30Z",
+      "updated_at": "2026-12-03T04:07:32Z"
+    },
+    {
+      "id": 47032585249,
+      "name": "Check Documentation",
+      "path": ".github/workflows/pr-documentation.yml",
+      "run_number": 4067,
+      "run_attempt": 1,
+      "event": "pull_request",
+      "head_branch": "dependabot/go_modules/github.com/nishanths/exhaustive-0.18.0",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/golangci/golangci-lint/actions/runs/47032585249",
+      "created_at": "2026-12-03T04:05:18Z",
+      "run_started_at": "2026-12-03T04:05:18Z",
+      "updated_at": "2026-12-03T04:05:57Z"
+    },
+    {
+      "id": 47024980571,
+      "name": "Check Documentation",
+      "path": ".github/workflows/pr-documentation.yml",
+      "run_number": 4065,
+      "run_attempt": 1,
+      "event": "pull_request",
+      "head_branch": "dependabot/go_modules/github.com/nishanths/exhaustive-0.18.0",
+      "status": "completed",
+      "conclusion": "failure",
+      "html_url": "https://github.com/golangci/golangci-lint/actions/runs/47024980571",
+      "created_at": "2026-12-03T03:05:55Z",
+      "run_started_at": "2026-12-03T03:05:55Z",
+      "updated_at": "2026-12-03T03:06:43Z"
+    }
+  ]
+}

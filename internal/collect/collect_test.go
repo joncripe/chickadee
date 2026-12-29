@@ -8,12 +8,14 @@ import (
 	"testing/synctest"
 	"time"
 
+	"github.com/joncripe/chickadee/internal/github"
 	"github.com/joncripe/chickadee/internal/metrics"
 )
 
 var (
 	yesterday = time.Date(2026, 12, 28, 9, 23, 0, 0, time.UTC)
 	today     = yesterday.AddDate(0, 0, 1)
+	client    = github.Client{API: "https://api.example.com"}
 )
 
 func fake(id string, points []metrics.Point, err error) Collector {
@@ -79,17 +81,17 @@ func TestRunTellsTheCollectorWhereItLeftOff(t *testing.T) {
 	settings := map[string]string{"branch": "main"}
 	choices := []Choice{{Collector: collector, Settings: settings}}
 
-	first, err := Run(t.Context(), history(), choices, yesterday)
+	first, err := Run(t.Context(), client, history(), choices, yesterday)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := Run(t.Context(), first, choices, today); err != nil {
+	if _, err := Run(t.Context(), client, first, choices, today); err != nil {
 		t.Fatal(err)
 	}
 
 	want := []Request{
-		{Repo: "octocat/hello", Settings: settings, Saved: map[string]bool{}},
-		{Repo: "octocat/hello", Settings: settings, Since: yesterday, Saved: map[string]bool{"a": true}},
+		{GitHub: client, Repo: "octocat/hello", Settings: settings, Now: yesterday, Saved: map[string]bool{}},
+		{GitHub: client, Repo: "octocat/hello", Settings: settings, Now: today, Since: yesterday, Saved: map[string]bool{"a": true}},
 	}
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("requests = %+v, want %+v", got, want)
@@ -99,7 +101,7 @@ func TestRunTellsTheCollectorWhereItLeftOff(t *testing.T) {
 func TestRunReplacesAPointFromARerun(t *testing.T) {
 	old := history(metrics.Section{ID: "seeds", Points: []metrics.Point{point("a", 0), point("b", 1)}})
 
-	data, err := Run(t.Context(), old, []Choice{{Collector: fake("seeds", []metrics.Point{point("a", 1)}, nil)}}, today)
+	data, err := Run(t.Context(), client, old, []Choice{{Collector: fake("seeds", []metrics.Point{point("a", 1)}, nil)}}, today)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -116,7 +118,7 @@ func TestRunKeepsWhatAFailedCollectorFound(t *testing.T) {
 	)
 	broken := errors.New("the branch snapped")
 
-	data, err := Run(t.Context(), old, []Choice{
+	data, err := Run(t.Context(), client, old, []Choice{
 		{Collector: fake("seeds", []metrics.Point{point("b", 2)}, broken)},
 		{Collector: fake("nests", []metrics.Point{point("c", 3)}, nil)},
 	}, today)
@@ -146,7 +148,7 @@ func TestRunMarksASectionWithAnInvalidPoint(t *testing.T) {
 	bad := point("bad", 1)
 	bad.Metric = "worms"
 
-	data, err := Run(t.Context(), history(), []Choice{{Collector: fake("seeds", []metrics.Point{bad, point("a", 1)}, nil)}}, today)
+	data, err := Run(t.Context(), client, history(), []Choice{{Collector: fake("seeds", []metrics.Point{bad, point("a", 1)}, nil)}}, today)
 
 	if err == nil {
 		t.Error("got no error")
@@ -159,12 +161,12 @@ func TestRunMarksASectionWithAnInvalidPoint(t *testing.T) {
 func TestRunKeepsTheHistoryOfATurnedOffSection(t *testing.T) {
 	seeds := Choice{Collector: fake("seeds", []metrics.Point{point("a", 1)}, nil)}
 	nests := Choice{Collector: fake("nests", nil, nil)}
-	first, err := Run(t.Context(), history(), []Choice{seeds, nests}, yesterday)
+	first, err := Run(t.Context(), client, history(), []Choice{seeds, nests}, yesterday)
 	if err != nil {
 		t.Fatal(err)
 	}
 
-	off, err := Run(t.Context(), first, []Choice{nests}, today)
+	off, err := Run(t.Context(), client, first, []Choice{nests}, today)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -174,7 +176,7 @@ func TestRunKeepsTheHistoryOfATurnedOffSection(t *testing.T) {
 		t.Errorf("sections = %+v, want nests, then seeds turned off", off.Sections)
 	}
 
-	on, err := Run(t.Context(), off, []Choice{seeds, nests}, today)
+	on, err := Run(t.Context(), client, off, []Choice{seeds, nests}, today)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -197,7 +199,7 @@ func TestRunLeavesTimeForTheSectionsAfterASlowOne(t *testing.T) {
 		ctx, cancel := context.WithTimeout(t.Context(), 10*time.Minute)
 		defer cancel()
 
-		data, err := Run(ctx, history(), []Choice{{Collector: slow}, {Collector: next}}, today)
+		data, err := Run(ctx, client, history(), []Choice{{Collector: slow}, {Collector: next}}, today)
 
 		if !errors.Is(err, context.DeadlineExceeded) {
 			t.Errorf("error = %v, want a timeout", err)

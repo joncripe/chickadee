@@ -52,6 +52,7 @@ const (
 	Median Summary = "median"
 	Mean   Summary = "mean"
 	Sum    Summary = "sum"
+	Share  Summary = "share"
 )
 
 // Point is one measurement.

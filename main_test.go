@@ -9,7 +9,9 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"os/exec"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 	"time"
@@ -133,6 +135,85 @@ func TestPublishWorkflowsMatch(t *testing.T) {
 	}
 }
 
+func readFile(t *testing.T, path string) string {
+	t.Helper()
+	content, err := os.ReadFile(filepath.FromSlash(path))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(content)
+}
+
+func TestOneOffGuideExampleWorks(t *testing.T) {
+	guide := readFile(t, "docs/one-off-metric.md")
+	workflow := readFile(t, ".github/workflows/publish.yml")
+	for text, content := range map[string]string{
+		"name: chickadee-metrics\n          path: .metrics/\n          include-hidden-files: true\n": guide,
+		"pattern: chickadee-metrics\n          path: .metrics\n":                                     workflow,
+		"        .metrics/bundle-size.json\n":                                                        guide,
+		"sh scripts/bundle-size.sh\n":                                                                guide,
+	} {
+		if !strings.Contains(content, text) {
+			t.Errorf("the guide and publish.yml don't match, missing %q", text)
+		}
+	}
+	script := regexp.MustCompile("(?s)```sh\n(.*?)```").FindStringSubmatch(guide)
+	if script == nil {
+		t.Fatal("the guide has no script")
+	}
+
+	shell, err := exec.LookPath("sh")
+	if err != nil {
+		t.Skip("the script needs sh")
+	}
+	t.Chdir(t.TempDir())
+	if exec.Command(shell, "-c", script[1]).Run() == nil {
+		t.Error("the script passed without a bundle")
+	}
+	if err := os.Mkdir("dist", 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile("dist/app.js", []byte("chickadee"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if output, err := exec.Command(shell, "-c", script[1]).CombinedOutput(); err != nil {
+		t.Fatalf("%v: %s", err, output)
+	}
+
+	const file = ".metrics/bundle-size.json"
+	if err := run([]string{"check", file}, nil, io.Discard, io.Discard); err != nil {
+		t.Fatal(err)
+	}
+	if err := run([]string{"preview", "--repo", "octocat/hello", "--sections", file}, nil, io.Discard, io.Discard); err != nil {
+		t.Fatal(err)
+	}
+	section := readData(t, "_site").Sections[0]
+	if section.Title != "Bundle size" || len(section.Points) != 1 || *section.Points[0].Value != 9 {
+		t.Errorf("section = %+v, want Bundle size with one point of 9", section)
+	}
+}
+
+func TestCheckReadsEveryFile(t *testing.T) {
+	t.Chdir(t.TempDir())
+	if err := os.Mkdir(".metrics", 0o755); err != nil {
+		t.Fatal(err)
+	}
+	good := `{"title": "Seeds", "description": "Seeds hidden so far.", "unit": "seeds", "date": "2026-12-29", "value": 1500000}`
+	if err := os.WriteFile(".metrics/seeds.json", []byte(good), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	var output strings.Builder
+	err := run([]string{"check", ".metrics/nests.json", "./.metrics/seeds.json"}, nil, &output, io.Discard)
+
+	if err == nil || !strings.Contains(err.Error(), ".metrics/nests.json") {
+		t.Errorf("error = %v, want one about nests.json", err)
+	}
+	if !strings.Contains(output.String(), "1500000") {
+		t.Errorf("output = %q, want the value of seeds.json", &output)
+	}
+}
+
 func TestPreviewSectionsExist(t *testing.T) {
 	if _, err := collect.ParseSections(previewSections, collectors.All); err != nil {
 		t.Error(err)
@@ -148,6 +229,7 @@ func TestRunRejectsBadArguments(t *testing.T) {
 		"unknown section":  {"build", "--repo", "octocat/hello", "--sections", "worms"},
 		"preview, no repo": {"preview"},
 		"preview, history": {"preview", "--repo", "octocat/hello", "--start-new-history"},
+		"check, no file":   {"check"},
 		"extra argument":   {"build", "--repo", "octocat/hello", "extra"},
 	}
 	for name, args := range tests {

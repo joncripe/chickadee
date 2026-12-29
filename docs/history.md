@@ -2,7 +2,7 @@
 
 The page is the only copy of the history. If a run can't read it, the run stops and the page stays as it is. Try again later, or restore an older page.
 
-If one section fails, the others still publish and the run ends red. The failed section catches up on the next run that works.
+If one section fails, the others still publish and the run ends red. The failed section catches up on the next run that works, but a [one-off metric](one-off-metric.md) can't fill in a day it missed.
 
 ## Restore an older page
 

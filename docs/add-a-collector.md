@@ -1,6 +1,6 @@
 # Add a collector
 
-A collector gathers the numbers for one section of the page. Sections describe themselves, so a new one needs no page code.
+A collector gathers the numbers for one section of the page. Sections describe themselves, so a new one needs no page code. For a number that only one project needs, use [a script](one-off-metric.md) instead.
 
 1. **Copy a real one.** Start from [`build_health.go`](../internal/collectors/build_health.go), or [`claude_code_cost.go`](../internal/collectors/claude_code_cost.go) if yours has settings or reads logs. Change the ID, title, description, metrics and `Collect` function.
 

@@ -1,5 +1,37 @@
 # Contributing
 
+## Local setup
+
+Install [Go](https://go.dev/dl/), [golangci-lint](https://golangci-lint.run/docs/welcome/install/), [actionlint](https://github.com/rhysd/actionlint/blob/main/docs/install.md) and [zizmor](https://docs.zizmor.sh/installation/). On Windows:
+
+```powershell
+winget install GoLang.Go
+winget install GolangCI.golangci-lint
+winget install rhysd.actionlint
+winget install zizmor.zizmor
+```
+
+Build a page into `_site`:
+
+```
+go run . build --repo joncripe/chickadee
+```
+
+The page loads its data with a request, so open it through any local web server, not as a file.
+
+## Checks
+
+CI runs these on every PR. Run the same commands before pushing:
+
+```
+go test ./...
+golangci-lint run
+actionlint
+zizmor .
+```
+
+`golangci-lint fmt` fixes formatting.
+
 ## Branch naming
 
 One branch per Jira ticket, named after the key (e.g. `DEE-2`). Small changes with no ticket use `type/short-description`, e.g. `fix/broken-link`.
@@ -10,7 +42,9 @@ Ticket work is one commit with the key and a brief title: `DEE-123 Brief title`.
 
 ## Pull requests
 
-Fill out the PR template.
+- Fill out the PR template.
+- CI must pass before merging.
+- New architecturally significant decision? Add an ADR to [`docs/adr`](../docs/adr), don't only describe it in a PR.
 
 ## Review
 

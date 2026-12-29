@@ -5,7 +5,7 @@
 [![CI](https://img.shields.io/github/actions/workflow/status/mostlybirds/chickadee/ci.yml?branch=main&event=push&label=CI&labelColor=434f5e)](https://github.com/mostlybirds/chickadee/actions/workflows/ci.yml)
 [![Metrics](https://img.shields.io/github/actions/workflow/status/mostlybirds/chickadee/metrics.yml?branch=main&label=Metrics&labelColor=434f5e)](https://github.com/mostlybirds/chickadee/actions/workflows/metrics.yml)
 
-Project metrics, looked after by chickadees. Any public GitHub repo gets a metrics page of its own, with charts to poke at and birds to feed. The birds are still on their way.
+Project metrics, looked after by chickadees. Any public GitHub repo gets a metrics page of its own, with charts to poke at and two birds to feed in every season.
 
 Underneath, it's one workflow file with no server or database. Collecting is read-only, and a separate job publishes the page. GitHub deletes build history after 90 days, and Chickadee is built to remember it. Chickadees do this for a living: they hide seeds in the fall and still find them months later.
 

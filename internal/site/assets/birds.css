@@ -1,0 +1,225 @@
+:root {
+  position: relative;
+  min-height: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#bird-controls:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-left: auto;
+}
+
+#bird-controls label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.5rem;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+#birds-on {
+  width: 1.125rem;
+  height: 1.125rem;
+  margin: 0;
+  accent-color: var(--link);
+}
+
+#feed-birds {
+  border: 1px solid var(--muted);
+}
+
+#sky,
+#birds,
+.decoration {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+#sky {
+  position: fixed;
+  z-index: -1;
+  overflow: hidden;
+}
+
+#birds {
+  z-index: 1;
+  overflow: hidden;
+}
+
+:root[data-season="summer"] #sky {
+  background: radial-gradient(
+    circle at 85% 0,
+    var(--glow),
+    transparent min(60rem, 90%)
+  );
+}
+
+.drop {
+  position: absolute;
+  top: 0;
+  opacity: 0.8;
+}
+
+.card {
+  position: relative;
+}
+
+.snow,
+.branch {
+  position: absolute;
+}
+
+.snow {
+  top: -6px;
+  border-radius: 10px 10px 0 0;
+}
+
+.branch {
+  top: -16px;
+  right: -4px;
+}
+
+.piece {
+  fill: var(--piece);
+}
+
+.accent {
+  fill: var(--accent);
+}
+
+.leaf {
+  fill: var(--good);
+}
+
+.edge {
+  fill: none;
+  stroke: var(--twig);
+}
+
+.drop circle {
+  fill: var(--twig);
+}
+
+:root[data-season="autumn"] .drop:nth-child(even) .piece {
+  fill: var(--accent);
+}
+
+.twig {
+  fill: none;
+  stroke: var(--twig);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+.bird,
+.seed,
+.call {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.bird svg {
+  overflow: visible;
+  transform-origin: 50% 100%;
+}
+
+.head {
+  transform-origin: 29px 18px;
+  transition: rotate 0.2s;
+}
+
+.wing {
+  fill: var(--feather);
+  stroke: var(--cheek);
+  transform-origin: 27px 22px;
+}
+
+.tail {
+  fill: var(--feather);
+}
+
+.belly {
+  fill: var(--belly);
+}
+
+.fluff {
+  visibility: hidden;
+  fill: none;
+  stroke: var(--belly);
+  stroke-width: 6;
+  stroke-dasharray: 0 5.1;
+  stroke-linecap: round;
+}
+
+.body {
+  transform-origin: 25px 34px;
+}
+
+.fluffed .body {
+  scale: 1.12;
+}
+
+.fluffed .fluff {
+  visibility: visible;
+}
+
+.flank {
+  fill: var(--flank);
+}
+
+.cheek,
+.glint {
+  fill: var(--cheek);
+}
+
+.cap {
+  fill: var(--cap);
+}
+
+.beak {
+  fill: var(--beak);
+}
+
+.legs {
+  fill: none;
+  stroke: var(--beak);
+  stroke-width: 1.6;
+}
+
+.seed {
+  fill: var(--cap);
+}
+
+.stripe {
+  stroke: var(--cheek);
+}
+
+.call {
+  padding: 0.125rem 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .head {
+    transition: none;
+  }
+}
+
+@media print {
+  #sky,
+  #birds,
+  .decoration {
+    display: none;
+  }
+}

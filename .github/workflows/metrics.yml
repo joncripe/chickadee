@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: "23 9 * * *"
   workflow_dispatch:
+    inputs:
+      start-new-history:
+        description: Start new history (erases the saved one)
+        type: boolean
+        default: false
 
 permissions: {}
 
@@ -15,3 +20,5 @@ jobs:
       pages: write
       id-token: write
     uses: ./.github/workflows/publish.yml # zizmor: ignore[self-repository]
+    with:
+      start-new-history: ${{ inputs.start-new-history || false }}

@@ -11,9 +11,10 @@ winget install rhysd.actionlint
 winget install zizmor.zizmor
 ```
 
-Build a page into `_site`:
+Build a page into `_site`. It reads the history from the live page, and needs a GitHub token to find it. This uses the one from the [GitHub CLI](https://cli.github.com/):
 
-```
+```powershell
+$env:GITHUB_TOKEN = gh auth token
 go run . build --repo joncripe/chickadee
 ```
 
@@ -48,4 +49,4 @@ Ticket work is one commit with the key and a brief title: `DEE-123 Brief title`.
 
 ## Review
 
-Solo for now: self-review before merge. [CODEOWNERS](CODEOWNERS) requests review automatically once a second contributor joins.
+Solo for now: self-review before merge. Claude also reviews each PR once, when it opens or leaves draft. Close and reopen the PR to get another review. PRs from forks and Dependabot are skipped, because they don't get the API key. [CODEOWNERS](CODEOWNERS) requests review automatically once a second contributor joins.

@@ -3,17 +3,20 @@ package site
 import (
 	"os"
 	"path/filepath"
+	"slices"
 	"testing"
 	"time"
+
+	"github.com/joncripe/chickadee/internal/metrics"
 )
 
 func TestWrite(t *testing.T) {
 	dir := filepath.Join(t.TempDir(), "new", "site")
-	now := time.Date(2026, 12, 28, 18, 30, 0, 5, time.FixedZone("CST", -6*60*60))
-	data, err := NewData("octocat/hello.world", now)
+	data, err := metrics.New("octocat/hello.world")
 	if err != nil {
 		t.Fatal(err)
 	}
+	data.UpdatedAt = time.Date(2026, 12, 29, 0, 30, 0, 0, time.UTC)
 
 	for range 2 {
 		if err := Write(dir, data); err != nil {
@@ -28,23 +31,23 @@ func TestWrite(t *testing.T) {
 	want := `{
   "schema": 1,
   "repo": "octocat/hello.world",
-  "updatedAt": "2026-12-29T00:30:00Z"
+  "updatedAt": "2026-12-29T00:30:00Z",
+  "sections": []
 }
 `
 	if string(got) != want {
 		t.Errorf("data.json = %s, want %s", got, want)
 	}
-	for _, name := range []string{"index.html", "page.css", "page.js", "chickadee.svg"} {
-		if _, err := os.Stat(filepath.Join(dir, name)); err != nil {
-			t.Error(err)
-		}
-	}
-}
 
-func TestNewDataRejectsBadRepo(t *testing.T) {
-	for _, repo := range []string{"", "hello", "octocat/", "/hello", "octocat/hello/world", "octocat/hel lo", "https://github.com/octocat/hello"} {
-		if _, err := NewData(repo, time.Now()); err == nil {
-			t.Errorf("NewData(%q) got no error", repo)
-		}
+	files, err := os.ReadDir(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var names []string
+	for _, file := range files {
+		names = append(names, file.Name())
+	}
+	if want := []string{"chickadee.svg", "data.json", "index.html", "page.css", "page.js"}; !slices.Equal(names, want) {
+		t.Errorf("files = %v, want %v", names, want)
 	}
 }

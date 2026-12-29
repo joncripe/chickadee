@@ -8,6 +8,7 @@ import {
   unnamed,
 } from "./format.js";
 import { countUnusual, insights, oddities, withChanges } from "./insights.js";
+import { findVisit } from "./milestones.js";
 import { known, summaries, summarize, total } from "./summaries.js";
 
 const tableRows = 100;
@@ -329,7 +330,16 @@ function byCount(points) {
   );
 }
 
-function card(section, pick) {
+function visitNote({ bird, reason }) {
+  return element("p", {
+    class: "visit",
+    "data-bird": bird,
+    hidden: "",
+    text: `A ${bird.replace("-", " ")} dropped by because ${reason}`,
+  });
+}
+
+function card(section, visit, pick) {
   const all = section.points;
   const content = element("div");
   const table = element("div");
@@ -347,6 +357,7 @@ function card(section, pick) {
       element("h2", { text: section.title }),
       element("p", { class: "updated", text: updatedText(section) }),
       element("p", { class: "description", text: section.description }),
+      ...(visit?.section === section ? [visitNote(visit)] : []),
       content,
       tableToggle,
     ],
@@ -424,8 +435,10 @@ function start(sections) {
       );
     for (const { update } of cards) update(view);
   };
+  const preview = new URLSearchParams(location.search).get("visitor");
+  const visit = findVisit(sections, preview);
   const cards = sections.map((section) =>
-    card(section, (name) => {
+    card(section, visit, (name) => {
       picker.value = names.indexOf(name);
       view.name = name;
       show();

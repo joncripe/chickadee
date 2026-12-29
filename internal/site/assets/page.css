@@ -131,6 +131,7 @@ main {
 .updated,
 .description,
 .empty,
+.visit,
 .note,
 .legend {
   color: var(--muted);

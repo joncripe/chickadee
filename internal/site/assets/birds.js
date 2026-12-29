@@ -1,3 +1,5 @@
+import { visitorDrawings } from "./visitors.js";
+
 const storageKey = "chickadee-birds";
 const size = { width: 42, height: 35 };
 const maxSeeds = 5;
@@ -431,14 +433,14 @@ async function idle(bird) {
   }
 }
 
-function addBird(perch) {
-  const node = draw(birdDrawing);
+function addBird(perch, drawing = birdDrawing, from = perch) {
+  const node = draw(drawing);
   const [svg, head, wing] = ["svg", ".head", ".wing"].map((selector) =>
     node.querySelector(selector),
   );
   const bird = { node, svg, head, wing, perch, turn: 0 };
   layer.append(node);
-  put(bird, perch);
+  put(bird, from);
   look(bird, { x: 0 });
   act(bird);
   return bird;
@@ -458,6 +460,40 @@ function perches(cards) {
       y: box.top + scrollY + 1,
     };
   });
+}
+
+// Visitors
+let visitor;
+
+function refreshVisitor() {
+  const note = main.querySelector(".visit");
+  if (!note) return;
+  const card = note.closest(".card");
+  if (visitor) visitor.node.hidden = card.hidden;
+  if (card.hidden) return;
+
+  const box = card.getBoundingClientRect();
+  const perch = {
+    isLate: false,
+    x: box.left + box.width * 0.4 + scrollX,
+    y: box.top + scrollY + 1,
+  };
+  if (!visitor) {
+    const x = layer.clientWidth + size.width;
+    const y = Math.max(size.height, perch.y - 200);
+    const drawing = visitorDrawings[note.dataset.bird];
+    visitor = addBird(perch, drawing, { x, y });
+    idle(visitor);
+  }
+  if (distance(visitor.perch, perch) < 1) return;
+  visitor.perch = perch;
+  if (visitor.isPerched) put(visitor, perch);
+  else act(visitor);
+}
+
+function showVisitNote(isOn) {
+  const note = main.querySelector(".visit");
+  if (note) note.hidden = !isOn;
 }
 
 function follow(hit) {
@@ -486,15 +522,17 @@ function follow(hit) {
 
 function refresh() {
   if (!layer) return;
+  showVisitNote(true);
   const cards = [...main.querySelectorAll(".card")];
   cards.forEach(decorate);
   const shown = cards.filter((card) => !card.hidden);
   feedButton.hidden = shown.length === 0;
   if (shown.length === 0) return;
 
+  refreshVisitor();
   const spots = perches(shown);
   if (birds.length === 0) {
-    birds = spots.map(addBird);
+    birds = spots.map((spot) => addBird(spot));
     birds.forEach(idle);
   }
   birds.forEach((bird, index) => {
@@ -571,12 +609,15 @@ document.addEventListener("pointermove", (event) => {
 function turnOff() {
   for (const animation of running) animation.cancel();
   for (const bird of birds) bird.turn++;
+  if (visitor) visitor.turn++;
+  showVisitNote(false);
   sky?.remove();
   layer?.remove();
   for (const node of main.querySelectorAll(".decoration")) node.remove();
   birds = [];
   seeds = [];
   guide = undefined;
+  visitor = undefined;
   layer = undefined;
   feedButton.hidden = true;
 }

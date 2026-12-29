@@ -192,6 +192,44 @@
   stroke-width: 1.6;
 }
 
+.cardinal :is(.belly, .cheek, .crest) {
+  fill: var(--cardinal);
+}
+
+.cardinal :is(.wing, .tail) {
+  fill: var(--plume);
+  stroke: none;
+}
+
+.cardinal .beak {
+  fill: var(--coral);
+}
+
+.blue-jay .crest {
+  fill: var(--jay);
+}
+
+.blue-jay :is(.wing, .tail) {
+  fill: var(--denim);
+  stroke: none;
+}
+
+.blue-jay .belly {
+  fill: var(--cheek);
+}
+
+.bars,
+.collar {
+  fill: none;
+  stroke: var(--cheek);
+  stroke-width: 1.4;
+}
+
+.collar {
+  stroke: var(--cap);
+  stroke-width: 1.8;
+}
+
 .seed {
   fill: var(--cap);
 }
@@ -299,7 +337,8 @@
 @media print {
   #sky,
   #birds,
-  .decoration {
+  .decoration,
+  .visit {
     display: none;
   }
 }

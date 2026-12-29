@@ -91,6 +91,8 @@ func TestSeasonsAreReadable(t *testing.T) {
 		{"main", "surface", chartContrast},
 		{"rest", "surface", chartContrast},
 		{"main", "rest", neighborContrast},
+		{"odd", "surface", chartContrast},
+		{"odd", "main", neighborContrast},
 	}
 
 	shared := ""

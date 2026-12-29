@@ -65,6 +65,7 @@ type Point struct {
 	Time   time.Time `json:"time"`
 	Value  *float64  `json:"value"`
 	Label  string    `json:"label"`
+	Title  string    `json:"title,omitempty"`
 	Link   string    `json:"link"`
 }
 

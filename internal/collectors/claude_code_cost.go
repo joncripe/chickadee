@@ -116,6 +116,7 @@ func (r workflowRun) attemptCost(ctx context.Context, request collect.Request, a
 		Series: path.Base(r.Path),
 		Time:   r.Created,
 		Label:  fmt.Sprintf("#%d", r.Number),
+		Title:  r.title(),
 		Link:   fmt.Sprintf("%s/attempts/%d", r.Link, attempt),
 	}
 	if attempt > 1 {

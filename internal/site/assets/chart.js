@@ -96,9 +96,28 @@ function column(name, left, right, top, bottom, rounded) {
   return shape("path", { class: name, d });
 }
 
+function seed(center, top) {
+  const d = "M0,0C2,3 4,5 4,7.5C4,12 -4,12 -4,7.5C-4,5 -2,3 0,0Z";
+  return shape("path", {
+    class: "odd-seed",
+    transform: `translate(${center} ${Math.max(0, top - 14)})`,
+    d,
+  });
+}
+
 export function drawChart(
   container,
-  { points, from, to, metric, name, summarize, describe, onSelect },
+  {
+    points,
+    from,
+    to,
+    metric,
+    name,
+    summarize,
+    describe,
+    countUnusual,
+    onSelect,
+  },
 ) {
   const width = container.clientWidth;
   const height = container.clientHeight;
@@ -232,11 +251,15 @@ export function drawChart(
       );
     }
 
+    const unusual = countUnusual(mark.points);
+    if (unusual) shapes.push(seed(center, y(Math.max(0, mark.value))));
+
     const link = mark.points.length === 1 && mark.points[0].url;
     const node = shape(
       link ? "a" : "g",
       {
-        class: "mark",
+        class:
+          unusual * 2 >= mark.points.length && unusual ? "mark odd" : "mark",
         tabindex: -1,
         "data-time": mark.points[0].time,
         "aria-label": describe(mark, period).join(", "),

@@ -72,6 +72,7 @@ func (r workflowRun) points(defaultBranch string, saved map[string]bool) []metri
 			Time:   r.Created,
 			Value:  value,
 			Label:  fmt.Sprintf("#%d", r.Number),
+			Title:  r.title(),
 			Link:   r.Link,
 		})
 	}

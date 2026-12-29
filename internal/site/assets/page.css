@@ -157,6 +157,10 @@ main {
   background: var(--main);
 }
 
+.legend .odd::before {
+  background: var(--odd);
+}
+
 .legend .rest::before {
   background: var(--rest);
 }
@@ -223,7 +227,7 @@ select {
 }
 
 .note {
-  min-height: 3em;
+  min-height: 4.5em;
 }
 
 .chart {
@@ -247,6 +251,15 @@ svg text {
 
 .main {
   fill: var(--main);
+}
+
+.mark.odd .main,
+.odd-seed {
+  fill: var(--odd);
+}
+
+.mark[data-selected] .odd-seed {
+  stroke: none;
 }
 
 .rest {

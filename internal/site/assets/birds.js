@@ -50,6 +50,22 @@ const seedDrawing = `
     <path class="stripe" d="M4 4v5" />
   </svg>`;
 
+const speechDrawing = `
+  <div class="speech">
+    <svg class="ring" viewBox="0 0 56 56" width="56" height="56">
+      <circle cx="28" cy="28" r="24" />
+      <circle class="part" cx="28" cy="28" r="24" pathLength="100" transform="rotate(-90 28 28)" />
+      <text x="28" y="32" text-anchor="middle"></text>
+    </svg>
+    <div>
+      <div class="song"></div>
+      <strong class="headline"></strong>
+      <div class="compare"></div>
+    </div>
+  </div>`;
+const barDrawing =
+  '<div class="amount"><span></span><span class="track"><i></i></span><span></span></div>';
+
 const leaf = (className) =>
   `<path class="${className}" d="M0 0C3-7 11-8 16-4 12 2 5 4 0 0Z" />`;
 const petal = `<path class="piece" d="M0 0C-5-3-4-8 0-7 4-8 5-3 0 0Z" />`;
@@ -299,17 +315,60 @@ function removeCall(bird) {
   bird.call = undefined;
 }
 
+const countLate = () =>
+  main.querySelectorAll(".card.out-of-date:not([hidden])").length;
+
+const song = (extraDees) =>
+  `chick-a-dee${"-dee".repeat(Math.min(extraDees, maxExtraDees))}`;
+
 async function call(bird) {
   removeCall(bird);
-  const late = main.querySelectorAll(".card.out-of-date:not([hidden])").length;
   const node = draw('<span class="call"></span>');
-  node.textContent = `chick-a-dee${"-dee".repeat(Math.min(late, maxExtraDees))}`;
+  node.textContent = song(countLate());
   bird.call = node;
   layer.append(node);
   const x = bird.x - size.width / 2 - 6 - node.offsetWidth;
   node.style.transform = `translate(${Math.max(0, x)}px, ${bird.y - 31}px)`;
   await wait(node, 3500);
   if (bird.call === node) removeCall(bird);
+}
+
+function explain(bird) {
+  const odd = JSON.parse(bird.mark.dataset.odd);
+  if (!odd) return;
+  const node = draw(speechDrawing);
+  const write = (selector, text) => {
+    node.querySelector(selector).textContent = text;
+  };
+  write(".song", `${song(Math.ceil(Math.abs(odd.change) * 2))}!`);
+  write(".headline", odd.headline);
+  if (odd.total > 1) {
+    const share = Math.max(5, (odd.count / odd.total) * 100);
+    node
+      .querySelector(".part")
+      .setAttribute("stroke-dasharray", `${share} 100`);
+    write(".ring text", `${odd.count}/${odd.total}`);
+  } else node.querySelector(".ring").remove();
+  for (const { name, text, size } of odd.bars) {
+    const row = draw(barDrawing);
+    row.children[0].textContent = name;
+    row.children[1].firstChild.style.width = `${size * 100}%`;
+    row.children[2].textContent = text;
+    node.querySelector(".compare").append(row);
+  }
+  bird.call = node;
+  layer.append(node);
+  const half = node.offsetWidth / 2;
+  const middle = clamp(bird.x, half + 4, layer.clientWidth - half - 4);
+  node.style.left = `${middle - half}px`;
+  node.style.top = `${bird.y + 10}px`;
+  node.style.setProperty("--tail", `${bird.x - middle + half}px`);
+  if (!reducedMotion.matches)
+    play(
+      node,
+      { scale: [0.5, 1.08, 1] },
+      { duration: 220, easing: "ease-out" },
+    );
 }
 
 async function act(bird) {
@@ -327,6 +386,7 @@ async function act(bird) {
       if (isStale()) return;
     }
     bird.head.style.rotate = "-22deg";
+    explain(bird);
     return;
   }
 
@@ -420,6 +480,7 @@ function follow(hit) {
   }
   if (guide.point && distance(guide.point, point) < 1) return;
   guide.point = point;
+  guide.mark = hit.parentNode;
   act(guide);
 }
 

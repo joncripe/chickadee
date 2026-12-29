@@ -90,7 +90,7 @@ func (f *fakeActions) update(t *testing.T, workflow string, old metrics.Section)
 func reviewRun(id int64, attempts int) workflowRun {
 	return workflowRun{
 		ID: id, Path: ".github/workflows/review.yml", Number: int(id), Attempt: attempts,
-		Status: "completed", Conclusion: "success", Created: reviewed, Link: fmt.Sprintf("https://example.com/runs/%d", id),
+		Title: "Add a feeder", Status: "completed", Conclusion: "success", Created: reviewed, Link: fmt.Sprintf("https://example.com/runs/%d", id),
 	}
 }
 
@@ -126,7 +126,7 @@ func TestClaudeCodeCostReadsASavedLog(t *testing.T) {
 	dollars := 0.1583754
 	want := []metrics.Point{{
 		ID: "cost:5:1", Metric: "cost", Series: "review.yml", Time: reviewed.Add(time.Minute),
-		Value: &dollars, Label: "#5", Link: "https://example.com/runs/5/attempts/1",
+		Value: &dollars, Label: "#5", Title: "Add a feeder", Link: "https://example.com/runs/5/attempts/1",
 	}}
 	if !reflect.DeepEqual(section.Points, want) {
 		t.Errorf("points = %+v, want %+v", section.Points, want)

@@ -11,9 +11,10 @@ winget install rhysd.actionlint
 winget install zizmor.zizmor
 ```
 
-Build a page into `_site`:
+Build a page into `_site`. It reads the history from the live page, and needs a GitHub token to find it. This uses the one from the [GitHub CLI](https://cli.github.com/):
 
-```
+```powershell
+$env:GITHUB_TOKEN = gh auth token
 go run . build --repo joncripe/chickadee
 ```
 

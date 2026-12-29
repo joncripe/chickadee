@@ -4,38 +4,18 @@ package site
 import (
 	"embed"
 	"encoding/json"
-	"fmt"
 	"io/fs"
 	"os"
 	"path/filepath"
-	"regexp"
-	"time"
-)
 
-const schema = 1
+	"github.com/joncripe/chickadee/internal/metrics"
+)
 
 //go:embed assets
 var assets embed.FS
 
-var repoName = regexp.MustCompile(`^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$`)
-
-// Data is the content of data.json, which the page reads.
-type Data struct {
-	Schema    int       `json:"schema"`
-	Repo      string    `json:"repo"`
-	UpdatedAt time.Time `json:"updatedAt"`
-}
-
-// NewData returns the data for a repo, given as owner/name.
-func NewData(repo string, now time.Time) (Data, error) {
-	if !repoName.MatchString(repo) {
-		return Data{}, fmt.Errorf("repo %q must look like owner/name", repo)
-	}
-	return Data{Schema: schema, Repo: repo, UpdatedAt: now.UTC().Truncate(time.Second)}, nil
-}
-
 // Write puts the page and its data.json in dir, replacing older copies.
-func Write(dir string, data Data) error {
+func Write(dir string, data metrics.Data) error {
 	page, err := fs.Sub(assets, "assets")
 	if err != nil {
 		return err
@@ -62,5 +42,9 @@ func Write(dir string, data Data) error {
 	if err != nil {
 		return err
 	}
-	return os.WriteFile(filepath.Join(dir, "data.json"), append(content, '\n'), 0o644)
+	unfinished := filepath.Join(dir, "data.json.tmp")
+	if err := os.WriteFile(unfinished, append(content, '\n'), 0o644); err != nil {
+		return err
+	}
+	return os.Rename(unfinished, filepath.Join(dir, "data.json"))
 }

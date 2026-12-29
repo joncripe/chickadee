@@ -27,6 +27,11 @@ This is an early version. It publishes a placeholder page, and the metrics come 
      schedule:
        - cron: "23 9 * * *"
      workflow_dispatch:
+       inputs:
+         start-new-history:
+           description: Start new history (erases the saved one)
+           type: boolean
+           default: false
 
    permissions: {}
 
@@ -37,22 +42,21 @@ This is an early version. It publishes a placeholder page, and the metrics come 
          pages: write
          id-token: write
        uses: joncripe/chickadee/.github/workflows/publish.yml@COMMIT_SHA
+       with:
+         start-new-history: ${{ inputs.start-new-history || false }}
    ```
 
-The page updates every day. To update it now, use Actions > Metrics > Run workflow. GitHub pauses the schedule after 60 days without activity in the repo, and you can turn it back on under Actions > Metrics.
+3. In Actions > Metrics > Run workflow, tick **Start new history** and run it. Only do this once.
 
-Chickadee replaces whatever is on the repo's Pages site, so don't add it to a repo that already uses Pages for something else.
+The page updates every day, or when you run the workflow with the box unticked. GitHub pauses the schedule after 60 days without activity in the repo, and you can turn it back on under Actions > Metrics.
 
-## Restore an older page
+Chickadee needs the repo's Pages site to itself. It stops if the site has a home page that it didn't make.
 
-1. In Actions > Metrics, open the run that published the page you want.
-2. Re-run only its `deploy` job. Re-running the whole run builds a new page instead.
-
-GitHub allows this for 30 days after the run. The next daily update replaces the restored page, so to keep it longer, disable the Metrics workflow after restoring.
+The page is the only copy of the history. See [Your history](docs/history.md) to restore an older page or start over.
 
 ## How it works
 
-The shared workflow has two jobs. `collect` runs the Go code with read-only access and builds the page. `deploy` runs no Chickadee code and only publishes the result.
+The shared workflow has two jobs. `collect` runs the Go code with read-only access and adds to the history on the live page. `deploy` runs no Chickadee code and only publishes the result.
 
 To work on Chickadee itself, see [CONTRIBUTING.md](.github/CONTRIBUTING.md).
 

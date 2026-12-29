@@ -6,7 +6,7 @@ The numbers are Claude Code's own estimates, not your bill.
 
 ## Turn it on
 
-Reading logs needs `actions: read`, so this section has [its own workflow](adr/0003-separate-workflow-for-logs.md). In your `metrics.yml`, call `publish-with-logs.yml` instead of `publish.yml`, add the permission, and name the workflow to read. `COMMIT_SHA` is the same full SHA as [in the README](../README.md#add-it-to-your-repo):
+Reading logs needs `actions: read`, so this section has [its own workflow](adr/0003-separate-workflow-for-logs.md). In your `metrics.yml`, call `publish-with-logs.yml` instead of `publish.yml`, add the permission, and name the workflow to read. You can use a full SHA in place of `v1`, as [in the README](../README.md#add-it-to-your-repo):
 
 ```yaml
     permissions:
@@ -14,7 +14,7 @@ Reading logs needs `actions: read`, so this section has [its own workflow](adr/0
       contents: read
       pages: write
       id-token: write
-    uses: mostlybirds/chickadee/.github/workflows/publish-with-logs.yml@COMMIT_SHA
+    uses: mostlybirds/chickadee/.github/workflows/publish-with-logs.yml@v1
     with:
       sections: |
         build-health

@@ -13,7 +13,7 @@ Underneath, it's one workflow file with no server or database. Collecting is rea
 
 **Stack:** Go · GitHub Actions · GitHub Pages
 
-This is an early version. It collects build health into the page's `data.json`, and the charts come next.
+This is an early version. It collects build health and Claude Code costs into the page's `data.json`, and the charts come next.
 
 ## Add it to your repo
 
@@ -50,7 +50,10 @@ This is an early version. It collects build health into the page's `data.json`, 
 
 3. In Actions > Metrics > Run workflow, tick **Start new history** and run it. Only do this once.
 
-`sections` lists what to collect, one per line. So far there's one, [`build-health`](docs/build-health.md): how long each workflow takes, and how often it passes.
+`sections` lists what to collect, one per line:
+
+- [`build-health`](docs/build-health.md): how long each workflow takes, and how often it passes.
+- [`claude-code-cost workflow=claude-review.yml`](docs/claude-code-cost.md): what each run of a Claude Code workflow costs. This one reads job logs, so it needs [one more permission](docs/claude-code-cost.md#turn-it-on).
 
 The page updates every day, or when you run the workflow with the box unticked. GitHub pauses the schedule after 60 days without activity in the repo, and you can turn it back on under Actions > Metrics.
 
@@ -62,7 +65,7 @@ The page is the only copy of the history. See [Your history](docs/history.md) to
 
 The shared workflow has two jobs. `collect` runs the Go code with read-only access and adds to the history on the live page. `deploy` runs no Chickadee code and only publishes the result.
 
-To work on Chickadee itself, see [CONTRIBUTING.md](.github/CONTRIBUTING.md).
+To work on Chickadee itself, see [CONTRIBUTING.md](.github/CONTRIBUTING.md) and [Add a collector](docs/add-a-collector.md).
 
 ## Built with AI
 

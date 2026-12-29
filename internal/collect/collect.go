@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"maps"
 	"slices"
 	"strings"
 	"time"
@@ -113,13 +114,17 @@ func update(ctx context.Context, client github.Client, history metrics.Data, cho
 		ID:          collector.ID,
 		Title:       collector.Title,
 		Description: collector.Description,
+		Settings:    choice.Settings,
 		Metrics:     collector.Metrics,
 	}
 	request := Request{GitHub: client, Repo: history.Repo, Settings: choice.Settings, Now: now, Saved: map[string]bool{}}
 
 	if i := slices.IndexFunc(history.Sections, func(s metrics.Section) bool { return s.ID == collector.ID }); i >= 0 {
-		section.Points = history.Sections[i].Points
-		section.LastSuccess = history.Sections[i].LastSuccess
+		old := history.Sections[i]
+		section.Points = old.Points
+		if maps.Equal(old.Settings, choice.Settings) {
+			section.LastSuccess = old.LastSuccess
+		}
 	}
 	if section.LastSuccess != nil {
 		request.Since = *section.LastSuccess

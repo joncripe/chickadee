@@ -1,0 +1,80 @@
+name: Publish metrics page with logs
+
+on:
+  workflow_call:
+    inputs:
+      sections:
+        description: Sections to show, one per line, each with its settings as name=value
+        type: string
+        default: ""
+      start-new-history:
+        description: Start with an empty history instead of the one on the live page. Only works on manual runs
+        type: boolean
+        default: false
+
+permissions: {}
+
+concurrency:
+  group: chickadee
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    name: collect
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pages: read # Looks up the page's address
+      actions: read # Reads job logs
+    outputs:
+      artifact: ${{ steps.upload.outputs.artifact_id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          persist-credentials: false
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+
+      # See docs/adr/0002-live-page-is-the-history.md
+      - id: build
+        name: Build the page
+        run: |
+          status=0
+          go run . build --repo "$REPO" --out "$OUT" --sections "$SECTIONS" --start-new-history="$START_NEW" || status=$?
+          if [ -f "$OUT/data.json" ]; then echo "built=true" >> "$GITHUB_OUTPUT"; fi
+          exit "$status"
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          OUT: ${{ runner.temp }}/site
+          SECTIONS: ${{ inputs.sections }}
+          START_NEW: ${{ github.event_name == 'workflow_dispatch' && inputs.start-new-history }}
+
+      - id: upload
+        if: ${{ !cancelled() && steps.build.outputs.built == 'true' }}
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: ${{ runner.temp }}/site
+          retention-days: 90
+
+  deploy:
+    name: deploy
+    needs: collect
+    if: ${{ !cancelled() && needs.collect.outputs.artifact != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

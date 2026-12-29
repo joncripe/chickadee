@@ -10,6 +10,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
@@ -112,6 +113,23 @@ func TestPreviewNeedsNoLivePage(t *testing.T) {
 	data := readData(t, dir)
 	if data.Repo != "octocat/hello" || len(data.Sections) != 1 || len(data.Sections[0].Points) != 1 {
 		t.Errorf("data = %+v, want one point for octocat/hello", data)
+	}
+}
+
+// See docs/adr/0003-separate-workflow-for-logs.md
+func TestPublishWorkflowsMatch(t *testing.T) {
+	read := func(name string) string {
+		content, err := os.ReadFile(filepath.Join(".github", "workflows", name))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return strings.ReplaceAll(string(content), "\r\n", "\n")
+	}
+	want := strings.Replace(read("publish.yml"), "name: Publish metrics page\n", "name: Publish metrics page with logs\n", 1)
+	pages := "      pages: read # Looks up the page's address\n"
+	want = strings.Replace(want, pages, pages+"      actions: read # Reads job logs\n", 1)
+	if read("publish-with-logs.yml") != want {
+		t.Error("publish-with-logs.yml must match publish.yml, except for its name and actions: read")
 	}
 }
 

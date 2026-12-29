@@ -10,7 +10,7 @@ Chickadee runs in other people's repos, so its setup has to be small and its acc
 
 ## Decision
 
-- Repos call one shared workflow, `publish.yml`. There is no server and nothing to install.
+- Repos call one shared workflow, `publish.yml`, or its copy that can read logs ([ADR 0003](0003-separate-workflow-for-logs.md)). There is no server and nothing to install.
 - `collect` runs all the Go code with read-only access. `deploy` can write to Pages, but only publishes what `collect` built.
 - `collect` checks out Chickadee at the same commit as the workflow and runs it with `go run`.
 

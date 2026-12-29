@@ -26,22 +26,24 @@ type Data struct {
 
 // Section holds one collector's points.
 type Section struct {
-	ID          string     `json:"id"`
-	Title       string     `json:"title"`
-	Description string     `json:"description"`
-	Metrics     []Metric   `json:"metrics"`
-	LastSuccess *time.Time `json:"lastSuccess"`
-	OutOfDate   bool       `json:"outOfDate"`
-	TurnedOff   bool       `json:"turnedOff"`
-	Points      []Point    `json:"points"`
+	ID          string            `json:"id"`
+	Title       string            `json:"title"`
+	Description string            `json:"description"`
+	Settings    map[string]string `json:"settings,omitempty"`
+	Metrics     []Metric          `json:"metrics"`
+	LastSuccess *time.Time        `json:"lastSuccess"`
+	OutOfDate   bool              `json:"outOfDate"`
+	TurnedOff   bool              `json:"turnedOff"`
+	Points      []Point           `json:"points"`
 }
 
 // Metric is one tracked number.
 type Metric struct {
-	ID      string  `json:"id"`
-	Title   string  `json:"title"`
-	Unit    string  `json:"unit"`
-	Summary Summary `json:"summary"`
+	ID       string    `json:"id"`
+	Title    string    `json:"title"`
+	Unit     string    `json:"unit"`
+	Summary  Summary   `json:"summary"`
+	AlsoShow []Summary `json:"alsoShow,omitempty"`
 }
 
 // Summary combines points.

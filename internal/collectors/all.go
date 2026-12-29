@@ -6,4 +6,5 @@ import "github.com/joncripe/chickadee/internal/collect"
 // All has every collector.
 var All = []collect.Collector{
 	buildHealth,
+	claudeCodeCost,
 }

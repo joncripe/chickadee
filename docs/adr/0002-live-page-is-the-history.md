@@ -16,6 +16,7 @@ The page's `data.json` holds the whole history. Each run reads it from the live 
 - A run stops if the history is missing, unreadable or from another repo. A renamed repo keeps its history. Only a person can start an empty one, with a checkbox on a manual run.
 - A value that isn't known is saved as `null`, never as zero.
 - If a section fails, its new points are kept and it's marked out of date. The next run starts from its last success. Sections split the time limit, so a slow one can't use it all.
+- If a section's settings change, its next run starts from the beginning. Points it already saved stay.
 - A section that's turned off stays in `data.json`, so turning it back on doesn't lose its history.
 
 ## Alternatives

@@ -1,5 +1,5 @@
 # See https://github.com/rhysd/actionlint/issues/647
 paths:
-  .github/workflows/publish.yml:
+  .github/workflows/publish*.yml:
     ignore:
       - 'property "workflow_(repository|sha)" is not defined in object type'

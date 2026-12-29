@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/joncripe/chickadee/internal/github"
+	"github.com/mostlybirds/chickadee/internal/github"
 )
 
 const (

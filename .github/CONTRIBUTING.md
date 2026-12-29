@@ -23,7 +23,7 @@ Build a page into `_site` for any public repo. It doesn't need that repo's Pages
 
 ```powershell
 $env:GITHUB_TOKEN = gh auth token
-go run . preview --repo joncripe/chickadee
+go run . preview --repo mostlybirds/chickadee
 ```
 
 The page loads its data with a request, so open it through any local web server, not as a file.

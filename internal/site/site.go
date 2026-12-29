@@ -8,7 +8,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/joncripe/chickadee/internal/metrics"
+	"github.com/mostlybirds/chickadee/internal/metrics"
 )
 
 //go:embed assets

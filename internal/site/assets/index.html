@@ -9,6 +9,7 @@
     <link rel="icon" href="chickadee.svg" />
     <link rel="stylesheet" href="seasons.css" />
     <link rel="stylesheet" href="page.css" />
+    <link rel="stylesheet" href="notes.css" />
     <link rel="stylesheet" href="birds.css" />
     <script src="season.js"></script>
     <script type="module" src="page.js"></script>
@@ -41,6 +42,28 @@
     <p id="change" role="status"></p>
     <p id="status" role="status">Loading…</p>
     <main></main>
+    <dialog id="note-editor" aria-labelledby="note-title">
+      <form>
+        <h2 id="note-title">Stash a note</h2>
+        <p id="note-chart"></p>
+        <label>Point <select id="note-point"></select></label>
+        <label>
+          Note
+          <input id="note-text" maxlength="100" autocomplete="off" autofocus />
+        </label>
+        <p id="note-problem" role="alert" hidden>
+          This browser wouldn't save that. Its storage is full or turned off.
+        </p>
+        <p class="description">
+          Notes stay in this browser. Clear its data and the seeds are gone.
+        </p>
+        <div class="note-buttons">
+          <button type="submit">Save</button>
+          <button type="button" id="note-remove">Remove</button>
+          <button type="button" id="note-cancel">Cancel</button>
+        </div>
+      </form>
+    </dialog>
     <footer><a href="data.json">All the data</a></footer>
   </body>
 </html>

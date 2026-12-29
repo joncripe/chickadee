@@ -96,9 +96,28 @@ function column(name, left, right, top, bottom, rounded) {
   return shape("path", { class: name, d });
 }
 
+function seed(center) {
+  const d = "M0,0C2,3 4,5 4,7.5C4,12 -4,12 -4,7.5C-4,5 -2,3 0,0Z";
+  return shape("g", { transform: `translate(${center} 0)` }, [
+    shape("path", { class: "cache", d }),
+    shape("line", { class: "groove", y1: 4, y2: 8.5 }),
+  ]);
+}
+
 export function drawChart(
   container,
-  { points, from, to, metric, name, summarize, describe, onSelect },
+  {
+    points,
+    from,
+    to,
+    metric,
+    name,
+    summarize,
+    describe,
+    hasNote,
+    focusOn,
+    onSelect,
+  },
 ) {
   const width = container.clientWidth;
   const height = container.clientHeight;
@@ -232,6 +251,8 @@ export function drawChart(
       );
     }
 
+    if (mark.points.some(hasNote)) shapes.push(seed(center));
+
     const link = mark.points.length === 1 && mark.points[0].url;
     const node = shape(
       link ? "a" : "g",
@@ -276,6 +297,7 @@ export function drawChart(
     if (isTouch && event.detail > 0) event.preventDefault();
   });
   svg.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" && event.repeat) event.preventDefault();
     const index = nodes.indexOf(current);
     const target = {
       ArrowLeft: index - 1,
@@ -291,7 +313,9 @@ export function drawChart(
 
   const focused = container.querySelector(".mark:focus")?.dataset.time;
   container.replaceChildren(svg);
-  if (focused)
+  if (focusOn)
+    nodes.find(({ mark }) => mark.points.includes(focusOn))?.node.focus();
+  else if (focused)
     nodes
       .find(({ mark }) => mark.points.some(({ time }) => time === focused))
       ?.node.focus();

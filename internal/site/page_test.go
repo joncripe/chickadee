@@ -70,7 +70,7 @@ func TestPageLoadsOnlyItsOwnFiles(t *testing.T) {
 
 func TestSeasonsAreReadable(t *testing.T) {
 	page := readPage(t)
-	for _, name := range []string{"birds.css", "page.css"} {
+	for _, name := range []string{"birds.css", "notes.css", "page.css"} {
 		if found := anyColor.FindString(page[name]); found != "" {
 			t.Errorf("%s contains the color %q, but colors belong in seasons.css", name, found)
 		}

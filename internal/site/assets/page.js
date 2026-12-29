@@ -7,6 +7,7 @@ import {
   formatValue,
   unnamed,
 } from "./format.js";
+import { editNote, hasNote, loadNotes, noteText } from "./notes.js";
 import { known, summaries, summarize, total } from "./summaries.js";
 
 const tableRows = 100;
@@ -84,19 +85,27 @@ function chart(metric, series, points, from, to) {
   const value = element("strong");
   const note = element("p", { class: "note" });
   const container = element("div", { class: "chart" });
+  const stash = element("button", { type: "button", class: "stash" });
+  const name = [metric.title, series].filter(Boolean).join(", ");
   const figure = element("div", { class: "metric", "data-metric": metric.id }, [
     element("h3", { text: metric.title }),
     value,
     note,
     container,
+    stash,
     ...(metric.summary === "share" ? [legend(metric)] : []),
   ]);
 
   let period;
+  let selected;
+  const showStash = (text) => {
+    stash.textContent = text ? `Edit note: ${text}` : "Add a note";
+  };
   const showSummary = () => {
     value.textContent = formatValue(summarize(points, metric), metric);
     const count = counts(points, metric) + (period ? `, by ${period}` : "");
     note.textContent = [count, ...alsoShown(points, metric)].join(" · ");
+    showStash();
   };
   const clear = () => {
     figure.querySelector("[data-selected]")?.removeAttribute("data-selected");
@@ -126,7 +135,7 @@ function chart(metric, series, points, from, to) {
   };
 
   let width = 0;
-  const draw = () => {
+  const draw = (focusOn) => {
     if (container.clientWidth === 0 || container.clientWidth === width) return;
     width = container.clientWidth;
     if (figure.querySelector("[data-selected]")) clear();
@@ -135,13 +144,18 @@ function chart(metric, series, points, from, to) {
       from,
       to,
       metric,
-      name: [metric.title, series].filter(Boolean).join(", "),
+      name,
       summarize: (group) => summarize(group, metric),
-      describe,
+      describe: (mark, period) =>
+        [...describe(mark, period), noteText(mark.points)].filter(Boolean),
+      hasNote,
+      focusOn,
       onSelect(node, mark, period) {
         clearSelected();
         clearSelected = clear;
         node.setAttribute("data-selected", "");
+        selected = mark.points;
+        showStash(noteText(selected));
         const [first, ...rest] = describe(mark, period);
         value.textContent = first;
         const [point] = mark.points;
@@ -161,6 +175,28 @@ function chart(metric, series, points, from, to) {
     });
     if (!figure.querySelector("[data-selected]")) showSummary();
   };
+
+  const selectCurrent = () => {
+    if (!figure.querySelector("[data-selected]"))
+      container
+        .querySelector('.mark[tabindex="0"]')
+        .dispatchEvent(new FocusEvent("focus"));
+  };
+  for (const type of ["pointerenter", "focus"])
+    stash.addEventListener(type, selectCurrent);
+  stash.addEventListener("click", () => {
+    selectCurrent();
+    editNote({
+      name,
+      metric,
+      points,
+      selected,
+      onClose(point) {
+        width = 0;
+        draw(point);
+      },
+    });
+  });
 
   figure.addEventListener("pointerleave", (event) => {
     if (event.pointerType === "touch") return;
@@ -459,11 +495,15 @@ try {
   repo.hidden = false;
   document.title = `Project metrics: ${data.repo}`;
 
+  loadNotes(data.repo);
   if (data.sections.length > 0) {
     start(
       data.sections.map((section) => ({
         ...section,
-        points: (section.points ?? []).map(readable),
+        points: (section.points ?? []).map((point) => ({
+          ...readable(point),
+          noteKey: `${section.id} ${point.id}`,
+        })),
       })),
     );
     byId("controls").hidden = false;

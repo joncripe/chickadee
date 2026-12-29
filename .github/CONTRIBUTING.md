@@ -49,4 +49,4 @@ Ticket work is one commit with the key and a brief title: `DEE-123 Brief title`.
 
 ## Review
 
-Solo for now: self-review before merge. [CODEOWNERS](CODEOWNERS) requests review automatically once a second contributor joins.
+Solo for now: self-review before merge. Claude also reviews each PR once, when it opens or leaves draft. Close and reopen the PR to get another review. PRs from forks and Dependabot are skipped, because they don't get the API key. [CODEOWNERS](CODEOWNERS) requests review automatically once a second contributor joins.

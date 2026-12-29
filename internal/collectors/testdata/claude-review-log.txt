@@ -1,0 +1,55 @@
+2026-12-29T08:38:59.6227092Z Running Claude Code via SDK (full output hidden for security)...
+2026-12-29T08:38:59.6228012Z Rerun in debug mode or enable `show_full_output: true` in your workflow file for full output.
+2026-12-29T08:38:59.6228948Z Running Claude with prompt from file: /home/runner/work/_temp/claude-prompts/claude-prompt.txt
+2026-12-29T08:38:59.6229626Z SDK options: {
+2026-12-29T08:38:59.6230176Z   "model": "claude-sonnet-5-6",
+2026-12-29T08:38:59.6230543Z   "maxTurns": 20,
+2026-12-29T08:38:59.6230850Z   "allowedTools": [
+2026-12-29T08:38:59.6231125Z     "Read",
+2026-12-29T08:38:59.6231372Z     "Grep",
+2026-12-29T08:38:59.6231651Z     "Glob",
+2026-12-29T08:38:59.6232039Z     "mcp__github_inline_comment__create_inline_comment",
+2026-12-29T08:38:59.6232700Z     "Bash(gh pr diff:*)",
+2026-12-29T08:38:59.6233028Z     "Bash(gh pr view:*)",
+2026-12-29T08:38:59.6233332Z     "Bash(gh pr comment:*)"
+2026-12-29T08:38:59.6233678Z   ],
+2026-12-29T08:38:59.6233976Z   "disallowedTools": [
+2026-12-29T08:38:59.6234333Z     "Edit(~/.mix/**)"
+2026-12-29T08:38:59.6234621Z   ],
+2026-12-29T08:38:59.6234874Z   "systemPrompt": {
+2026-12-29T08:38:59.6235201Z     "type": "preset",
+2026-12-29T08:38:59.6235531Z     "preset": "claude_code"
+2026-12-29T08:38:59.6235840Z   },
+2026-12-29T08:38:59.6236429Z   "pathToClaudeCodeExecutable": "/home/runner/.local/bin/claude",
+2026-12-29T08:38:59.6236892Z   "settingSources": [
+2026-12-29T08:38:59.6237248Z     "user",
+2026-12-29T08:38:59.6237546Z     "project",
+2026-12-29T08:38:59.6237833Z     "local"
+2026-12-29T08:38:59.6238163Z   ]
+2026-12-29T08:38:59.6238510Z }
+2026-12-29T08:39:00.2636688Z {
+2026-12-29T08:39:00.2643227Z   "type": "system",
+2026-12-29T08:39:00.2643609Z   "subtype": "init",
+2026-12-29T08:39:00.2643952Z   "message": "Claude Code initialized",
+2026-12-29T08:39:00.2644379Z   "model": "claude-sonnet-5-6"
+2026-12-29T08:39:00.2644710Z }
+2026-12-29T08:39:28.9399325Z {
+2026-12-29T08:39:28.9402047Z   "type": "result",
+2026-12-29T08:39:28.9402904Z   "subtype": "success",
+2026-12-29T08:39:28.9403550Z   "is_error": false,
+2026-12-29T08:39:28.9404199Z   "duration_ms": 28691,
+2026-12-29T08:39:28.9404770Z   "num_turns": 6,
+2026-12-29T08:39:28.9405294Z   "total_cost_usd": 0.1583754,
+2026-12-29T08:39:28.9405953Z   "permission_denials_count": 0,
+2026-12-29T08:39:28.9406628Z   "modelUsage": {
+2026-12-29T08:39:28.9407103Z     "claude-haiku-5-5": {
+2026-12-29T08:39:28.9407708Z       "contextWindow": 1000000,
+2026-12-29T08:39:28.9408244Z       "maxOutputTokens": 128000
+2026-12-29T08:39:28.9408818Z     },
+2026-12-29T08:39:28.9409332Z     "claude-sonnet-5-6": {
+2026-12-29T08:39:28.9409898Z       "contextWindow": 1000000,
+2026-12-29T08:39:28.9410437Z       "maxOutputTokens": 128000
+2026-12-29T08:39:28.9411008Z     }
+2026-12-29T08:39:28.9411442Z   }
+2026-12-29T08:39:28.9411891Z }
+2026-12-29T08:39:29.4054146Z Log saved to /home/runner/work/_temp/claude-execution-output.json

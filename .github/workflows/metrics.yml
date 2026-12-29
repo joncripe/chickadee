@@ -16,10 +16,13 @@ jobs:
   metrics:
     name: metrics
     permissions:
+      actions: read
       contents: read
       pages: write
       id-token: write
-    uses: ./.github/workflows/publish.yml # zizmor: ignore[self-repository]
+    uses: ./.github/workflows/publish-with-logs.yml # zizmor: ignore[self-repository]
     with:
-      sections: build-health
+      sections: |
+        build-health
+        claude-code-cost workflow=claude-review.yml
       start-new-history: ${{ inputs.start-new-history || false }}

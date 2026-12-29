@@ -98,6 +98,42 @@ func TestRunTellsTheCollectorWhereItLeftOff(t *testing.T) {
 	}
 }
 
+func TestRunStartsOverWhenSettingsChange(t *testing.T) {
+	var since time.Time
+	var collectErr error
+	collector := fake("seeds", nil, nil)
+	collector.Collect = func(_ context.Context, request Request) ([]metrics.Point, error) {
+		since = request.Since
+		return nil, collectErr
+	}
+	old := history(metrics.Section{
+		ID: "seeds", Settings: map[string]string{"workflow": "old.yml"}, LastSuccess: &yesterday, Points: []metrics.Point{point("a", 1)},
+	})
+	changed := []Choice{{Collector: collector, Settings: map[string]string{"workflow": "new.yml"}}}
+
+	collectErr = errors.New("the branch snapped")
+	failed, _ := Run(t.Context(), client, old, changed, today)
+	if !since.IsZero() || failed.Sections[0].LastSuccess != nil || len(failed.Sections[0].Points) != 1 {
+		t.Errorf("since = %v, section = %+v, want a fresh start that keeps the point", since, failed.Sections[0])
+	}
+
+	since, collectErr = today, nil
+	worked, err := Run(t.Context(), client, failed, changed, today)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !since.IsZero() {
+		t.Errorf("since = %v after a failure, want a fresh start", since)
+	}
+
+	if _, err := Run(t.Context(), client, worked, changed, today.AddDate(0, 0, 1)); err != nil {
+		t.Fatal(err)
+	}
+	if !since.Equal(today) {
+		t.Errorf("since = %v with the same settings, want %v", since, today)
+	}
+}
+
 func TestRunReplacesAPointFromARerun(t *testing.T) {
 	old := history(metrics.Section{ID: "seeds", Points: []metrics.Point{point("a", 0), point("b", 1)}})
 

@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Chickadee gives a public GitHub repo a metrics page. Overview: [README](./README.md). Checks, branches and commits: [CONTRIBUTING.md](./.github/CONTRIBUTING.md). Decisions: [docs/adr](./docs/adr). Jira: project `DEE`.
+Chickadee gives a public GitHub repo a metrics page. Overview: [README](./README.md). Checks, branches and commits: [CONTRIBUTING.md](./.github/CONTRIBUTING.md). Decisions: [docs/adr](./docs/adr). Jira: project `BIRD`.
 
 - Any repo can use this. Never build in anything specific to one user's project.
 - `publish.yml` runs in other people's repos. Adding a permission or an input there changes what every caller has to trust, so ask first.

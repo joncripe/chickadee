@@ -4,6 +4,8 @@ package site
 import (
 	"embed"
 	"encoding/json"
+	"errors"
+	"fmt"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -13,6 +15,30 @@ import (
 
 //go:embed assets
 var assets embed.FS
+
+// AppFolder is the page's folder when it shares the site with an app.
+const AppFolder = "metrics"
+
+// CheckApp makes sure the app in dir can share its site.
+func CheckApp(dir string) error {
+	home, err := os.Stat(filepath.Join(dir, "index.html"))
+	if errors.Is(err, fs.ErrNotExist) || err == nil && !home.Mode().IsRegular() {
+		return errors.New("the app has no index.html at its top level. Upload the folder that index.html is in")
+	}
+	if err != nil {
+		return err
+	}
+	for _, name := range []string{AppFolder, AppFolder + ".html"} {
+		_, err := os.Lstat(filepath.Join(dir, name))
+		if err == nil {
+			return fmt.Errorf("the app already has %q, which is where the metrics page goes. Rename it in the app", name)
+		}
+		if !errors.Is(err, fs.ErrNotExist) {
+			return err
+		}
+	}
+	return nil
+}
 
 // Write puts the page and its data.json in dir, replacing older copies.
 func Write(dir string, data metrics.Data) error {

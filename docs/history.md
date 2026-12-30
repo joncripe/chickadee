@@ -9,7 +9,7 @@ If one section fails, the others still publish and the run ends red. The failed 
 1. In Actions > Metrics, open the run that published the page you want.
 2. Re-run only its `deploy` job. Re-running the whole run builds a new page instead.
 
-GitHub allows this for 30 days after the run. The next update adds to the restored history.
+GitHub allows this for 30 days after the run. The next update adds to the restored history. If an app shares the site, this brings back that run's app too, until the next update.
 
 ## Start over
 

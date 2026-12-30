@@ -19,29 +19,38 @@ const marker = `<meta name="generator" content="Chickadee"`
 
 const startNewHint = `To start over with an empty history, run the workflow by hand with "Start new history" ticked`
 
+const shareGuide = "https://github.com/mostlybirds/chickadee/blob/main/docs/share-with-an-app.md"
+
 // Client reads live pages.
 type Client struct {
 	GitHub github.Client
 }
 
-// History loads the saved history.
-func (c Client) History(ctx context.Context, repo string, startNew bool) (metrics.Data, error) {
+// History loads the history saved in a folder of the site.
+func (c Client) History(ctx context.Context, repo, folder string, startNew bool) (metrics.Data, error) {
 	empty, err := metrics.New(repo)
 	if err != nil {
 		return metrics.Data{}, err
 	}
-	address, err := c.address(ctx, repo)
+	root, err := c.address(ctx, repo)
 	if err != nil {
 		return metrics.Data{}, err
 	}
 
+	address := root.JoinPath("/", folder, "/")
 	content, err := c.read(ctx, address, "data.json")
+	if errors.Is(err, github.ErrNotFound) && folder != "" {
+		content, err = c.beforeMove(ctx, root)
+		if err == nil {
+			address = root
+		}
+	}
 	if err != nil && !errors.Is(err, github.ErrNotFound) {
 		return metrics.Data{}, err
 	}
 	missing := err != nil
 	data, parseErr := metrics.Parse(content)
-	if missing || parseErr != nil {
+	if folder == "" && (missing || parseErr != nil) {
 		if err := c.checkOwnSite(ctx, address); err != nil {
 			return metrics.Data{}, err
 		}
@@ -67,6 +76,25 @@ func (c Client) History(ctx context.Context, repo string, startNew bool) (metric
 	}
 	data.Repo = repo
 	return data, nil
+}
+
+// See docs/adr/0006-share-the-site-with-an-app.md
+func (c Client) beforeMove(ctx context.Context, root *url.URL) ([]byte, error) {
+	content, err := c.read(ctx, root, "data.json")
+	if err != nil {
+		return nil, err
+	}
+	if _, err := metrics.Parse(content); err == nil {
+		return content, nil
+	}
+	home, err := c.read(ctx, root, "")
+	if err != nil {
+		return nil, err
+	}
+	if !bytes.Contains(home, []byte(marker)) {
+		return nil, github.ErrNotFound
+	}
+	return content, nil
 }
 
 func (c Client) renamed(ctx context.Context, from, to string) (bool, error) {
@@ -117,14 +145,17 @@ func (c Client) checkOwnSite(ctx context.Context, address *url.URL) error {
 		return err
 	}
 	if !bytes.Contains(content, []byte(marker)) {
-		return fmt.Errorf("the site at %s wasn't made by Chickadee, which would replace it. Remove that site first if you don't need it", address)
+		return fmt.Errorf("the site at %s wasn't made by Chickadee, which would replace it. To keep both, see %s. If you don't need that site, remove it first", address, shareGuide)
 	}
 	return nil
 }
 
 // See docs/adr/0002-live-page-is-the-history.md
 func (c Client) read(ctx context.Context, address *url.URL, name string) ([]byte, error) {
-	file := address.JoinPath("/", name)
+	file := address.JoinPath("/")
+	if name != "" {
+		file = file.JoinPath(name)
+	}
 	request, err := http.NewRequestWithContext(ctx, http.MethodGet, file.String(), nil)
 	if err != nil {
 		return nil, err

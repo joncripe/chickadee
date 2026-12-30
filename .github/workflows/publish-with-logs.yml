@@ -11,6 +11,10 @@ on:
         description: Start with an empty history instead of the one on the live page. Only works on manual runs
         type: boolean
         default: false
+      with-app:
+        description: Publish the app in the chickadee-app artifact too, with the metrics page at /metrics
+        type: boolean
+        default: false
 
 permissions: {}
 
@@ -50,18 +54,31 @@ jobs:
           path: .metrics
           merge-multiple: true
 
+      # See docs/adr/0006-share-the-site-with-an-app.md
+      - if: ${{ inputs.with-app }}
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: chickadee-app
+          path: ${{ runner.temp }}/site
+
       # See docs/adr/0002-live-page-is-the-history.md
       - id: build
         name: Build the page
         run: |
+          if [ -e "$PAGE" ]; then
+            echo "::error::The app already has a metrics folder, which is where the metrics page goes. Rename it in the app."
+            exit 1
+          fi
           status=0
-          go run . build --repo "$REPO" --out "$OUT" --sections "$SECTIONS" --start-new-history="$START_NEW" || status=$?
-          if [ -f "$OUT/data.json" ]; then echo "built=true" >> "$GITHUB_OUTPUT"; fi
+          go run . build --repo "$REPO" --out "$OUT" --sections "$SECTIONS" --with-app="$WITH_APP" --start-new-history="$START_NEW" || status=$?
+          if [ -f "$PAGE/data.json" ]; then echo "built=true" >> "$GITHUB_OUTPUT"; fi
           exit "$status"
         env:
           GITHUB_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           OUT: ${{ runner.temp }}/site
+          PAGE: ${{ runner.temp }}/site${{ inputs.with-app && '/metrics' || '' }}
+          WITH_APP: ${{ inputs.with-app }}
           SECTIONS: ${{ inputs.sections }}
           START_NEW: ${{ github.event_name == 'workflow_dispatch' && inputs.start-new-history }}
 
@@ -71,6 +88,7 @@ jobs:
         with:
           path: ${{ runner.temp }}/site
           retention-days: 90
+          include-hidden-files: ${{ inputs.with-app }}
 
   deploy:
     name: deploy

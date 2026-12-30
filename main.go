@@ -24,7 +24,7 @@ import (
 )
 
 const usage = `usage:
-  chickadee build --repo owner/name [--out dir] [--sections list] [--start-new-history]
+  chickadee build --repo owner/name [--out dir] [--sections list] [--with-app] [--start-new-history]
   chickadee preview --repo owner/name [--out dir] [--sections list]
   chickadee check .metrics/name.json [more files]`
 
@@ -60,9 +60,10 @@ func run(args []string, available []collect.Collector, stdout, stderr io.Writer)
 		defaultSections = previewSections
 	}
 	sections := flags.String("sections", defaultSections, "sections to show, one per line, each with its settings as name=value")
-	startNew := false
+	startNew, withApp := false, false
 	if !preview {
 		flags.BoolVar(&startNew, "start-new-history", false, "start with an empty history instead of the one on the live page")
+		flags.BoolVar(&withApp, "with-app", false, "put the page in /metrics, next to the app that is already in the out folder")
 	}
 	if err := flags.Parse(args[1:]); err != nil {
 		return err
@@ -74,6 +75,15 @@ func run(args []string, available []collect.Collector, stdout, stderr io.Writer)
 	choices, err := collect.ParseSections(*sections, available)
 	if err != nil {
 		return err
+	}
+
+	dir, folder := *out, ""
+	if withApp {
+		if err := site.CheckApp(*out); err != nil {
+			return err
+		}
+		folder = site.AppFolder
+		dir = filepath.Join(*out, folder)
 	}
 
 	started := time.Now()
@@ -89,17 +99,17 @@ func run(args []string, available []collect.Collector, stdout, stderr io.Writer)
 	if preview {
 		history, err = metrics.New(*repo)
 	} else {
-		history, err = pages.Client{GitHub: client}.History(ctx, *repo, startNew)
+		history, err = pages.Client{GitHub: client}.History(ctx, *repo, folder, startNew)
 	}
 	if err != nil {
 		return err
 	}
 
 	data, collectErr := collect.Run(ctx, client, history, choices, started)
-	if err := site.Write(*out, data); err != nil {
+	if err := site.Write(dir, data); err != nil {
 		return errors.Join(collectErr, err)
 	}
-	_, err = fmt.Fprintf(stdout, "Wrote the page for %s to %s\n", data.Repo, *out)
+	_, err = fmt.Fprintf(stdout, "Wrote the page for %s to %s\n", data.Repo, dir)
 	return errors.Join(collectErr, err)
 }
 

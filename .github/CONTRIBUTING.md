@@ -88,4 +88,4 @@ The Release workflow pushes tags with a write deploy key, stored only as `RELEAS
 
 ## Review
 
-Solo for now: self-review before merge. Claude also reviews each PR once, when it opens or leaves draft. Close and reopen the PR to get another review. PRs from forks and Dependabot are skipped, because they don't get the API key. [CODEOWNERS](CODEOWNERS) requests review automatically once a second contributor joins.
+Solo for now: self-review before merge. Claude also reviews each PR once, when it opens or leaves draft. Close and reopen the PR to get another review. PRs from forks and Dependabot are skipped, because they don't get the API key, and so are PRs that only change Markdown. [CODEOWNERS](CODEOWNERS) requests review automatically once a second contributor joins.

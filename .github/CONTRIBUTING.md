@@ -2,7 +2,7 @@
 
 ## Local setup
 
-Install [Go](https://go.dev/dl/), [golangci-lint](https://golangci-lint.run/docs/welcome/install/), [actionlint](https://github.com/rhysd/actionlint/blob/main/docs/install.md), [ShellCheck](https://github.com/koalaman/shellcheck#installing), [zizmor](https://docs.zizmor.sh/installation/) and [Node.js](https://nodejs.org/). On Windows:
+Install [Go](https://go.dev/dl/), [golangci-lint](https://golangci-lint.run/docs/welcome/install/), [actionlint](https://github.com/rhysd/actionlint/blob/main/docs/install.md), [ShellCheck](https://github.com/koalaman/shellcheck#installing), [zizmor](https://docs.zizmor.sh/installation/) and [Node.js](https://nodejs.org/). On Windows, use `winget`:
 
 ```powershell
 winget install GoLang.Go
@@ -28,7 +28,7 @@ go run . preview --repo mostlybirds/chickadee
 
 The page loads its data with a request, so open it through any local web server, not as a file. Add `?season=winter`, `spring`, `summer` or `autumn` to the address to see another season, `?visitor=cardinal` or `blue-jay` to see a rare visitor without a milestone, and `?mercury=retrograde` or `direct` to see either Mercury message. Join them with `&`.
 
-## Checks
+## Checks test
 
 CI runs these on every PR. Run the same commands before pushing:
 

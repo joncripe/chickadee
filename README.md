@@ -68,7 +68,7 @@ This is an early version. It charts build health and Claude Code costs, and more
 
 The page updates every day, or when you run the workflow with the box unticked. GitHub pauses the schedule after 60 days without activity in the repo, and you can turn it back on under Actions > Metrics.
 
-Chickadee needs the repo's Pages site to itself. It stops if the site has a home page that it didn't make.
+Chickadee stops if the site has a home page that it didn't make. If that's your app, [put the metrics at `/metrics`](docs/share-with-an-app.md).
 
 The page is the only copy of the history. See [Your history](docs/history.md) to restore an older page or start over.
 

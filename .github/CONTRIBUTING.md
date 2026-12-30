@@ -2,7 +2,7 @@
 
 ## Local setup
 
-Install [Go](https://go.dev/dl/), [golangci-lint](https://golangci-lint.run/docs/welcome/install/), [actionlint](https://github.com/rhysd/actionlint/blob/main/docs/install.md), [ShellCheck](https://github.com/koalaman/shellcheck#installing), [zizmor](https://docs.zizmor.sh/installation/) and [Node.js](https://nodejs.org/). On Windows:
+Install [Go](https://go.dev/dl/), [golangci-lint](https://golangci-lint.run/docs/welcome/install/), [actionlint](https://github.com/rhysd/actionlint/blob/main/docs/install.md), [ShellCheck](https://github.com/koalaman/shellcheck#installing), [zizmor](https://docs.zizmor.sh/installation/) and [Node.js](https://nodejs.org/). On Windows, use `winget`:
 
 ```powershell
 winget install GoLang.Go

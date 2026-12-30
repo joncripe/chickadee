@@ -1,6 +1,6 @@
 # chickadee
 
-<img src="internal/site/assets/chickadee.svg" alt="A birdhouse with three seeds inside" align="right" width="110">
+<img src=".github/logo.svg" alt="A blue birdhouse with three seeds inside, on a butter wrapper" align="right" width="110">
 
 [![CI](https://img.shields.io/github/actions/workflow/status/mostlybirds/chickadee/ci.yml?branch=main&event=push&label=CI&labelColor=434f5e)](https://github.com/mostlybirds/chickadee/actions/workflows/ci.yml)
 [![Metrics](https://img.shields.io/github/actions/workflow/status/mostlybirds/chickadee/metrics.yml?branch=main&label=Metrics&labelColor=434f5e)](https://github.com/mostlybirds/chickadee/actions/workflows/metrics.yml)

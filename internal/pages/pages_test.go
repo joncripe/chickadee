@@ -63,6 +63,7 @@ func serve(t *testing.T, buildType string, files map[string]string) Client {
 func TestHistory(t *testing.T) {
 	tests := map[string]struct {
 		buildType string
+		folder    string
 		files     map[string]string
 		startNew  bool
 		sections  int
@@ -83,14 +84,26 @@ func TestHistory(t *testing.T) {
 		"site from a branch":            {buildType: "legacy", files: map[string]string{"data.json": saved}, wantErr: "from a branch"},
 		"Pages is off":                  {buildType: "off", wantErr: "no Pages site"},
 
-		"new, nothing published":         {startNew: true},
-		"new, saved history":             {startNew: true, files: map[string]string{"": ownPage, "data.json": saved}},
-		"new, history unreadable":        {startNew: true, files: map[string]string{"": ownPage, "data.json": "{"}},
-		"new, history from another repo": {startNew: true, files: map[string]string{"": ownPage, "data.json": strings.Replace(saved, "octocat", "someone", 1)}},
-		"new, history fails to load":     {startNew: true, files: map[string]string{"": ownPage, "data.json": "broken"}, wantErr: "503"},
-		"new, home page fails to load":   {startNew: true, files: map[string]string{"": "broken"}, wantErr: "503"},
-		"new, site from another tool":    {startNew: true, files: map[string]string{"": otherPage}, wantErr: "wasn't made by Chickadee"},
-		"new, site from a branch":        {startNew: true, buildType: "legacy", wantErr: "from a branch"},
+		"new, nothing published":              {startNew: true},
+		"new, saved history":                  {startNew: true, files: map[string]string{"": ownPage, "data.json": saved}},
+		"new, history unreadable":             {startNew: true, files: map[string]string{"": ownPage, "data.json": "{"}},
+		"new, history from another repo":      {startNew: true, files: map[string]string{"": ownPage, "data.json": strings.Replace(saved, "octocat", "someone", 1)}},
+		"new, history fails to load":          {startNew: true, files: map[string]string{"": ownPage, "data.json": "broken"}, wantErr: "503"},
+		"new, home page fails to load":        {startNew: true, files: map[string]string{"": "broken"}, wantErr: "503"},
+		"new, site from another tool":         {startNew: true, files: map[string]string{"": otherPage}, wantErr: "wasn't made by Chickadee"},
+		"with an app, saved history":          {folder: "metrics", files: map[string]string{"": otherPage, "metrics/": ownPage, "metrics/data.json": saved}, sections: 1},
+		"with an app, before the move":        {folder: "metrics", files: map[string]string{"": ownPage, "data.json": saved}, sections: 1},
+		"with an app, only the app":           {folder: "metrics", files: map[string]string{"": otherPage}, wantErr: "no history"},
+		"with an app, its own data.json":      {folder: "metrics", files: map[string]string{"": otherPage, "data.json": `[1]`}, wantErr: "no history"},
+		"with an app, unreadable":             {folder: "metrics", files: map[string]string{"metrics/": ownPage, "metrics/data.json": "{", "data.json": saved}, wantErr: "can't be read"},
+		"with an app, unreadable before move": {folder: "metrics", files: map[string]string{"": ownPage, "data.json": "{"}, wantErr: "can't be read"},
+		"with an app, fails to load":          {folder: "metrics", files: map[string]string{"metrics/data.json": "broken", "data.json": saved}, wantErr: "503"},
+		"with an app, its old metrics page":   {folder: "metrics", files: map[string]string{"": otherPage, "metrics/": otherPage}, wantErr: "no history"},
+		"with an app, new over its old page":  {folder: "metrics", startNew: true, files: map[string]string{"": otherPage, "metrics/": otherPage}},
+		"with an app, new":                    {folder: "metrics", startNew: true, files: map[string]string{"": otherPage}},
+		"with an app, setting turned off":     {files: map[string]string{"": otherPage, "metrics/": ownPage, "metrics/data.json": saved}, wantErr: "wasn't made by Chickadee"},
+
+		"new, site from a branch": {startNew: true, buildType: "legacy", wantErr: "from a branch"},
 	}
 	for name, test := range tests {
 		t.Run(name, func(t *testing.T) {
@@ -101,7 +114,7 @@ func TestHistory(t *testing.T) {
 				test.buildType = ""
 			}
 
-			data, err := serve(t, test.buildType, test.files).History(t.Context(), "octocat/hello", test.startNew)
+			data, err := serve(t, test.buildType, test.files).History(t.Context(), "octocat/hello", test.folder, test.startNew)
 
 			if test.wantErr != "" {
 				if err == nil || !strings.Contains(err.Error(), test.wantErr) {

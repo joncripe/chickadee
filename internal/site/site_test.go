@@ -4,11 +4,46 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 	"testing"
 	"time"
 
 	"github.com/mostlybirds/chickadee/internal/metrics"
 )
+
+func TestCheckApp(t *testing.T) {
+	tests := map[string]struct {
+		files   []string
+		wantErr string
+	}{
+		"app":                {files: []string{"index.html", "assets/app.js"}},
+		"nothing":            {wantErr: "no index.html"},
+		"parent folder":      {files: []string{"dist/index.html"}, wantErr: "no index.html"},
+		"its own metrics":    {files: []string{"index.html", "metrics/index.html"}, wantErr: `already has "metrics"`},
+		"its own short page": {files: []string{"index.html", "metrics.html"}, wantErr: `already has "metrics.html"`},
+	}
+	for name, test := range tests {
+		t.Run(name, func(t *testing.T) {
+			dir := t.TempDir()
+			for _, file := range test.files {
+				path := filepath.Join(dir, filepath.FromSlash(file))
+				if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+					t.Fatal(err)
+				}
+				if err := os.WriteFile(path, nil, 0o644); err != nil {
+					t.Fatal(err)
+				}
+			}
+			err := CheckApp(dir)
+			if test.wantErr == "" && err != nil {
+				t.Fatal(err)
+			}
+			if test.wantErr != "" && (err == nil || !strings.Contains(err.Error(), test.wantErr)) {
+				t.Errorf("error = %v, want one with %q", err, test.wantErr)
+			}
+		})
+	}
+}
 
 func TestWrite(t *testing.T) {
 	dir := filepath.Join(t.TempDir(), "new", "site")

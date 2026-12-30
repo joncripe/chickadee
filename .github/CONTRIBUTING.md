@@ -28,7 +28,7 @@ go run . preview --repo mostlybirds/chickadee
 
 The page loads its data with a request, so open it through any local web server, not as a file. Add `?season=winter`, `spring`, `summer` or `autumn` to the address to see another season, `?visitor=cardinal` or `blue-jay` to see a rare visitor without a milestone, and `?mercury=retrograde` or `direct` to see either Mercury message. Join them with `&`.
 
-## Checks
+## Checks test
 
 CI runs these on every PR. Run the same commands before pushing:
 

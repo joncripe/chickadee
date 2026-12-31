@@ -39,7 +39,10 @@ actionlint
 zizmor .
 npm run lint
 npm test
+npx "github:mostlybirds/pebble#d7642baa3a7bf4d3fb253dbff7d24a8943812b0e" rules
 ```
+
+The last one is `pebble / check` without the PR description. Keep its commit the same as the one in `pebble.yml`.
 
 `actionlint` checks the shell scripts in workflows too, but skips them without a warning if ShellCheck isn't installed.
 
@@ -56,6 +59,7 @@ Ticket work is one commit with the key and a brief title: `BIRD-123 Brief title`
 ## Pull requests
 
 - Fill out the PR template.
+- Start the description with "In this PR I:" and a short list. `pebble / check` looks at that, the branch name, the commit titles and the comments in Terraform, Python and YAML files.
 - CI must pass before merging.
 - New architecturally significant decision? Add an ADR to [`docs/adr`](../docs/adr), don't only describe it in a PR.
 

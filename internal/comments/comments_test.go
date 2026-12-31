@@ -27,9 +27,6 @@ var (
 	marker    = regexp.MustCompile(`^(TODO|FIXME|HACK|XXX|NOTE)\b`)
 	pointer   = regexp.MustCompile(`^See (\S+)$`)
 	directive = regexp.MustCompile(`^//(go:[a-z]|nolint\b)`)
-	yamlExtra = regexp.MustCompile(`^(v\d\S*|zizmor: ignore\[[\w,-]+\])$`)
-	yamlStart = regexp.MustCompile(`(^|\s)#`)
-	quoted    = regexp.MustCompile(`"[^"]*"|'[^']*'`)
 )
 
 func isShort(text string) bool {
@@ -98,45 +95,20 @@ func exportedDocs(file *ast.File) map[*ast.CommentGroup]bool {
 	return docs
 }
 
-func checkYAML(name string, source []byte) []string {
-	var problems []string
-	previous := -1
-	for i, line := range strings.Split(string(source), "\n") {
-		line = strings.TrimRight(line, "\r")
-		code := quoted.ReplaceAllStringFunc(line, func(s string) string { return strings.Repeat("_", len(s)) })
-		start := yamlStart.FindStringIndex(code)
-		if start == nil {
-			continue
-		}
-
-		text := strings.TrimSpace(line[start[1]:])
-		isStacked := false
-		if strings.TrimSpace(code[:start[0]]) == "" {
-			isStacked = previous == i-1 && previous >= 0
-			previous = i
-		}
-		if isStacked || !isShort(text) && !yamlExtra.MatchString(text) {
-			problems = append(problems, fmt.Sprintf("%s:%d: # %s\n\t%s", name, i+1, text, labelHelp))
-		}
-	}
-	return problems
-}
-
 func TestCommentsAreShort(t *testing.T) {
-	checked := map[string]int{}
+	checked := 0
 	err := filepath.WalkDir(root, func(path string, entry fs.DirEntry, err error) error {
 		if err != nil {
 			return err
 		}
 		name := entry.Name()
 		if entry.IsDir() {
-			if strings.HasPrefix(name, ".") && name != ".." && name != ".github" || name == "_site" || name == "node_modules" {
+			if strings.HasPrefix(name, ".") && name != ".." || name == "_site" || name == "node_modules" {
 				return fs.SkipDir
 			}
 			return nil
 		}
-		extension := filepath.Ext(name)
-		if !slices.Contains([]string{".go", ".yml", ".yaml"}, extension) {
+		if filepath.Ext(name) != ".go" {
 			return nil
 		}
 
@@ -148,15 +120,9 @@ func TestCommentsAreShort(t *testing.T) {
 		if err != nil {
 			return err
 		}
-		relative = filepath.ToSlash(relative)
-		checked[extension]++
+		checked++
 
-		var problems []string
-		if extension == ".go" {
-			problems, err = checkGo(relative, source)
-		} else {
-			problems = checkYAML(relative, source)
-		}
+		problems, err := checkGo(filepath.ToSlash(relative), source)
 		for _, problem := range problems {
 			t.Error(problem)
 		}
@@ -165,8 +131,8 @@ func TestCommentsAreShort(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if checked[".go"] == 0 || checked[".yml"] == 0 {
-		t.Errorf("checked %v, want Go and YAML files", checked)
+	if checked == 0 {
+		t.Error("no Go files were checked")
 	}
 }
 
@@ -201,30 +167,6 @@ func TestCheckGo(t *testing.T) {
 				t.Fatal(err)
 			}
 			if len(problems) != test.want {
-				t.Errorf("got %d problems, want %d: %q", len(problems), test.want, problems)
-			}
-		})
-	}
-}
-
-func TestCheckYAML(t *testing.T) {
-	tests := map[string]struct {
-		source string
-		want   int
-	}{
-		"none":           {"name: CI", 0},
-		"label":          {"# Bird jobs\nname: CI", 0},
-		"stacked labels": {"# Bird jobs\n# Seed jobs\nname: CI", 1},
-		"explanation":    {"name: CI # this runs on every push to main", 1},
-		"version":        {"uses: a/b@123 # v7.0.1", 0},
-		"zizmor":         {"uses: ./a.yml # zizmor: ignore[self-repository]", 0},
-		"in quotes":      {"run: echo \"# this is not a comment at all\"", 0},
-		"not a comment":  {"url: https://example.com/#this-is-an-anchor", 0},
-		"windows ending": {"# Bird jobs\r\nname: CI\r\n", 0},
-	}
-	for name, test := range tests {
-		t.Run(name, func(t *testing.T) {
-			if problems := checkYAML("bird.yml", []byte(test.source)); len(problems) != test.want {
 				t.Errorf("got %d problems, want %d: %q", len(problems), test.want, problems)
 			}
 		})

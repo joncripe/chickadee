@@ -309,8 +309,8 @@ func TestPublishWorkflowsMatch(t *testing.T) {
 		return strings.ReplaceAll(string(content), "\r\n", "\n")
 	}
 	want := strings.Replace(read("publish.yml"), "name: Publish metrics page\n", "name: Publish metrics page with logs\n", 1)
-	pages := "      pages: read # Looks up the page's address\n"
-	want = strings.Replace(want, pages, pages+"      actions: read # Reads job logs\n", 1)
+	pages := "      pages: read\n"
+	want = strings.Replace(want, pages, pages+"      actions: read\n", 1)
 	if read("publish-with-logs.yml") != want {
 		t.Error("publish-with-logs.yml must match publish.yml, except for its name and actions: read")
 	}

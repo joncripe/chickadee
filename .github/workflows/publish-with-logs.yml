@@ -30,8 +30,8 @@ jobs:
     timeout-minutes: 15
     permissions:
       contents: read
-      pages: read # Looks up the page's address
-      actions: read # Reads job logs
+      pages: read
+      actions: read
     outputs:
       artifact: ${{ steps.upload.outputs.artifact_id }}
     steps:

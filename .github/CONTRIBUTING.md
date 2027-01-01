@@ -39,10 +39,10 @@ actionlint
 zizmor .
 npm run lint
 npm test
-npx "github:mostlybirds/pebble#d7642baa3a7bf4d3fb253dbff7d24a8943812b0e" rules
+npx "@mostlybirds/pebble@1.0.0" rules
 ```
 
-The last one is `pebble / check` without the PR description. Keep its commit the same as the one in `pebble.yml`.
+The last one is `pebble / check` without the PR description. Keep its version the same as the one in `pebble.yml`.
 
 `actionlint` checks the shell scripts in workflows too, but skips them without a warning if ShellCheck isn't installed.
 
